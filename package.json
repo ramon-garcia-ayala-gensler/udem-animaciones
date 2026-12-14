@@ -1,0 +1,13 @@
+{
+  "name": "udem-animaciones",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "hornear": "node scripts/hornear.ts",
+    "cuadros": "node scripts/cuadros.mjs",
+    "render": "node scripts/render.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66"
+  }
+}

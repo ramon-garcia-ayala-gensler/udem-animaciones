@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UDEM · Piel de las animaciones</title>
+<style>
+  @font-face { font-family: 'Inter'; font-weight: 100 900; src: url('../../kit/fuentes/inter.woff2') format('woff2'); }
+  body { margin: 0; font-family: 'Inter', system-ui, sans-serif; color: #1d1d1f; background: #fff; }
+  main { max-width: 1280px; margin: 0 auto; padding: 56px 32px 96px; }
+  .sobre { font-size: 13px; font-weight: 600; letter-spacing: 2px; color: #6e6e73; text-transform: uppercase; }
+  h1 { font-size: 44px; font-weight: 650; letter-spacing: -1px; margin: 8px 0 6px; }
+  h2 { font-size: 22px; font-weight: 650; margin: 56px 0 6px; }
+  p { color: #6e6e73; line-height: 1.55; max-width: 760px; }
+  .regla { width: 48px; height: 4px; background: #1d1d1f; margin: 14px 0 28px; }
+  .cuadros { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  figure { margin: 0; }
+  figure img { width: 100%; display: block; border-radius: 8px; box-shadow: 0 0 0 1px #d2d2d7; }
+  figcaption { font-size: 14px; color: #6e6e73; margin-top: 8px; }
+  figcaption b { color: #1d1d1f; font-weight: 600; }
+  .muestras { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+  .m { display: flex; align-items: center; gap: 10px; font-size: 15px; min-width: 220px; }
+  .m i { width: 28px; height: 28px; border-radius: 6px; display: inline-block; }
+  .m code { color: #6e6e73; font-size: 13px; }
+  .lineas div { display: flex; align-items: center; gap: 16px; margin: 12px 0; font-size: 15px; }
+  .lineas span.l { width: 160px; background: #1d1d1f; display: inline-block; border-radius: 2px; }
+  table { border-collapse: collapse; margin-top: 12px; font-size: 15px; }
+  td { padding: 8px 18px 8px 0; border-bottom: 1px solid #e5e5ea; vertical-align: top; }
+  td:first-child { color: #6e6e73; width: 190px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="sobre">UDEM · Animaciones de escenarios · Piel compartida</div>
+  <h1>Dibujo axonométrico, línea gruesa</h1>
+  <div class="regla"></div>
+  <p>Una sola piel para las 3 animaciones. Vive en <code>kit/motor/piel.js</code>: cambiar ahí cambia las tres. Fondo blanco
+    limpio, el campus como dibujo 3D con su envolvente en línea gruesa, rellenos planos con los colores de datos del
+    dashboard y una ficha (treemap) a la derecha. 16:9, 1920 × 1080.</p>
+
+  <h2>Cuatro cuadros clave (escenario 1)</h2>
+  <div class="cuadros">
+    <figure><img src="escenario-1_c3_4.png" alt="Campus completo en axonométrico, en gris con contornos gruesos"><figcaption><b>Abrir · c3.4</b> — campus en neutro; los edificios sin datos quedan como caja blanca de línea gris.</figcaption></figure>
+    <figure><img src="escenario-1_c7_2.png" alt="Campus coloreado por grupo con treemap de área por grupo"><figcaption><b>Dato · c7.2</b> — color por grupo y ficha con m² y % reales.</figcaption></figure>
+    <figure><img src="escenario-1_c12_3.png" alt="Núcleo de 4 edificios por categoría, resaltando trabajo individual"><figcaption><b>Foco · c12.3</b> — núcleo dentro del triángulo; resaltado uno a uno (el resto se atenúa en mapa, ficha y leyenda).</figcaption></figure>
+    <figure><img src="escenario-1_c25_4.png" alt="HUB con nodos y flechas entre los cinco edificios"><figcaption><b>Cierre · c25.4</b> — HUB: nodos, flechas y etiqueta. Sin logo (decisión del cliente).</figcaption></figure>
+  </div>
+
+  <h2>Color de datos</h2>
+  <p>Categoría de espacio (= dashboard). En los escenarios, «Trabajo individual» se rotula «Oficinas» y «Social», «Socialización».</p>
+  <div class="muestras">
+    <div class="m"><i style="background:#257DE0"></i>Trabajo individual <code>#257DE0</code></div>
+    <div class="m"><i style="background:#00B894"></i>Colaboración <code>#00B894</code></div>
+    <div class="m"><i style="background:#F2A600"></i>Social <code>#F2A600</code></div>
+    <div class="m"><i style="background:#EE7FAC"></i>Bienestar <code>#EE7FAC</code></div>
+    <div class="m"><i style="background:#6A4CE2"></i>Soporte <code>#6A4CE2</code></div>
+    <div class="m"><i style="background:#F47230"></i>Atención <code>#F47230</code></div>
+    <div class="m"><i style="background:#008A17"></i>Especializado <code>#008A17</code></div>
+    <div class="m"><i style="background:#C7C7CC"></i>Por validar <code>#C7C7CC</code></div>
+  </div>
+  <p>Grupo (campo «CD Directivo» de cada espacio, como el treemap «Todos los grupos»).</p>
+  <div class="muestras">
+    <div class="m"><i style="background:#8CC63F"></i>Administrativos <code>#8CC63F</code></div>
+    <div class="m"><i style="background:#D93B3B"></i>Profesores <code>#D93B3B</code></div>
+    <div class="m"><i style="background:#9E9EA3"></i>Compartidos <code>#9E9EA3</code></div>
+    <div class="m"><i style="background:#5E5E63"></i>Sin grupo <code>#5E5E63</code></div>
+    <div class="m"><i style="background:#B04FCB"></i>Honorarios <code>#B04FCB</code></div>
+  </div>
+
+  <h2>Línea (px a 1080p)</h2>
+  <div class="lineas">
+    <div><span class="l" style="height:5px"></span>Perímetro / HUB · 5 → 8.5 al cerrar</div>
+    <div><span class="l" style="height:3.2px"></span>Envolvente del edificio · 3.2 (la «línea gruesa»)</div>
+    <div><span class="l" style="height:1.4px;background:#AEAEB2"></span>Edificio apagado · 1.4 gris</div>
+    <div><span class="l" style="height:1.1px;opacity:.5"></span>División entre espacios · 1.1 (más fina al alejarse)</div>
+    <div><span class="l" style="height:1px;background:#D8D8D4"></span>Contexto (calles, banquetas, predio) · 1</div>
+  </div>
+
+  <h2>Tipografía y composición</h2>
+  <table>
+    <tr><td>Familia</td><td>Inter (local, sin internet)</td></tr>
+    <tr><td>Sobretítulo</td><td>20 px · 600 · mayúsculas +2.4 · «UDEM · ESCENARIO N · 03 / 07»</td></tr>
+    <tr><td>Título</td><td>60 px · 650 · −1.2; 3–6 palabras; regla de 56 × 4 px debajo</td></tr>
+    <tr><td>Etiqueta de edificio</td><td>21 px · 600 en pastilla blanca, guía vertical al techo</td></tr>
+    <tr><td>Ficha</td><td>tarjeta blanca 532 × 560, borde 2.4 px tinta, radio 18; treemap con pastillas blancas</td></tr>
+    <tr><td>Cámara</td><td>axonométrica, azimut −28°, elevación 38°, alturas × 1.6 (para que los pisos se lean)</td></tr>
+    <tr><td>Movimiento</td><td>96 BPM: compás 2.5 s. Curvas suaves (in-out), sin rebotes; sale lo anterior en los tiempos 1–2, entra lo nuevo en el 3</td></tr>
+  </table>
+</main>
+</body>
+</html>
