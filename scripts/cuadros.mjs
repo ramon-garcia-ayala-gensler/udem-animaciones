@@ -9,7 +9,7 @@ const [esc = 'escenario-1', lista = '1,5,12,20,30,41,49,60', salida = 'out/cuadr
 const grande = process.argv.includes('--1080')
 fs.mkdirSync(salida, { recursive: true })
 const url = pathToFileURL(path.resolve('kit/index.html')).href + `?e=${esc}&ui=0`
-const nav = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch({ channel: 'msedge' }))
+const nav = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch({ channel: 'msedge' })).catch(() => chromium.launch()) // en la nube: npx playwright install chromium
 const pag = await nav.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: grande ? 1 : 0.5 })
 const errores = []
 pag.on('pageerror', (e) => errores.push(e.message))

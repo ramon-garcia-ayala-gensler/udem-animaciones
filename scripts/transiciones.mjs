@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url'
 
 const [esc = 'escenario-1', umbral = '2.5'] = process.argv.slice(2)
 const url = pathToFileURL(path.resolve('kit/index.html')).href + `?e=${esc}&ui=0`
-const nav = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch({ channel: 'msedge' }))
+const nav = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch({ channel: 'msedge' })).catch(() => chromium.launch()) // en la nube: npx playwright install chromium
 const pag = await nav.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 0.5 })
 await pag.goto(url)
 await pag.waitForFunction(() => window.LISTO === true, null, { timeout: 30000 })

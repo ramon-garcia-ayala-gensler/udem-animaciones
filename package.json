@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "hornear": "node scripts/hornear.ts",
+    "validar": "node scripts/validar.mjs",
     "cuadros": "node scripts/cuadros.mjs",
-    "render": "node scripts/render.mjs"
+    "video": "node scripts/video.mjs",
+    "transiciones": "node scripts/transiciones.mjs",
+    "hornear": "node scripts/hornear.ts"
   },
   "devDependencies": {
     "playwright": "1.66"

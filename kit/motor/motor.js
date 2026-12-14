@@ -1,7 +1,7 @@
 // MOTOR — dibuja el campus UDEM en axonométrico (línea gruesa) y anima un ESCENARIO declarativo.
 // Determinista: render(t) dibuja el cuadro del segundo t sin depender del cuadro anterior (se puede saltar a
 // cualquier punto, exportar cuadro por cuadro y volver a sacar el mismo video).
-// No se edita para hacer una animación nueva: se escribe un archivo en escenarios/ (ver LEEME.md).
+// No se edita para hacer una animación nueva: se escribe un archivo en escenarios/ (ver README.md).
 ;(function () {
   'use strict'
   const P = window.PIEL

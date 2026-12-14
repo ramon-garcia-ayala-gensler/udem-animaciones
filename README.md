@@ -7,10 +7,32 @@ una plantilla.
 
 **No hace falta instalar nada.** Todo corre en Chrome o Edge desde el archivo.
 
-## 1. Ver y exportar un video (sin instalar nada)
+## 0. En línea (lo más fácil)
+
+**https://ramon-garcia-ayala-gensler.github.io/udem-animaciones/** — abre cualquier escenario, revísalo y exporta el
+MP4 1080p con el botón del reproductor, todo en el navegador (Chrome o Edge).
+
+Descarga del kit completo en zip: [Releases](https://github.com/ramon-garcia-ayala-gensler/udem-animaciones/releases).
+
+## Hacer tu escenario con Claude Code en la web (claude.ai/code)
+
+No necesitas nada en tu computadora:
+
+1. Pide acceso de colaborador a este repo (o haz un *fork* con tu cuenta de GitHub).
+2. En **claude.ai/code** abre una sesión nueva sobre este repo. Claude lee `CLAUDE.md` y sabe cómo trabajar.
+3. Escríbele, por ejemplo: *«Haz el escenario 2 con este guion: …»* (pega tu guion o súbelo).
+4. Claude propone la tabla de escenas, escribe `kit/escenarios/escenario-2.js`, lo valida y sube su rama. Te da un
+   **enlace de vista previa** de la forma
+   `https://raw.githack.com/<cuenta>/udem-animaciones/<rama>/kit/index.html?e=escenario-2`: ábrelo y revisa.
+5. Dale tus comentarios con el compás que ves abajo del reproductor (p. ej. «en c12.3 el título se encima»).
+6. Cuando te guste, exporta el MP4 con el botón del reproductor y fusiona la rama a `main` (pull request).
+
+¿Usas el chat de claude.ai en lugar de Claude Code? Ve la sección 2.
+
+## 1. Ver y exportar un video desde el zip (sin instalar nada)
 
 1. Descomprime el zip.
-2. Abre `kit/index.html` con doble clic (Chrome o Edge).
+2. Abre `kit/index.html` con doble clic (Chrome o Edge). (O usa la versión en línea de la sección 0.)
 3. Elige el escenario arriba. Espacio = reproducir/pausar · ← → = un tiempo atrás/adelante · barra = ir a cualquier punto.
 4. **Exportar MP4 1080p**: el video se arma cuadro por cuadro en el navegador y se descarga solo (≈1–3 min).
    Sale idéntico cada vez.
@@ -20,7 +42,7 @@ una plantilla.
 ## 2. Hacer tu escenario con la app de Claude (claude.ai)
 
 1. Crea un **Proyecto** en claude.ai y sube como conocimiento del proyecto:
-   - `LEEME.md` (este archivo)
+   - `README.md` (este archivo)
    - `INSTRUCCIONES-CLAUDE.md`
    - `kit/escenarios/escenario-1.js` (la referencia terminada)
    - `kit/escenarios/escenario-2.js` (la plantilla)
@@ -112,9 +134,12 @@ kit/datos/campus.js         modelo 3D y datos del campus (horneado del dashboard
 kit/lib/, kit/fuentes/      mp4-muxer (MIT) e Inter
 docs/estilo/index.html      hoja de estilo con 4 cuadros clave
 docs/guion.md               guion del escenario 1 por compases (ejemplo)
-scripts/                    solo para Claude Code / Node: cuadros, video, transiciones
+CLAUDE.md                   instrucciones para Claude Code (local o en la web)
+scripts/                    validar (sin dependencias), cuadros, video, transiciones
 ```
 
-Con Node (opcional): `npm install` y luego `node scripts/video.mjs escenario-2 --720` (borrador) o `--1080`,
+Validar un escenario sin navegador ni instalación: `node scripts/validar.mjs escenario-2`.
+
+Con Node (opcional): `npm install && npx playwright install chromium` y luego `node scripts/video.mjs escenario-2 --720` (borrador) o `--1080`,
 `node scripts/cuadros.mjs escenario-2 "c3.4,c9.1"` (cuadros fijos), `node scripts/transiciones.mjs escenario-2`
 (revisa que nada salte entre cuadros).

@@ -1,12 +1,12 @@
 // ESCENARIO 2 — PLANTILLA. Funciona tal cual (campus → grupos → núcleo → categorías) para que veas la estructura.
-// Cámbiale el sobretítulo, los edificios y las acciones según tu guion. Catálogo completo en LEEME.md.
+// Cámbiale el sobretítulo, los edificios y las acciones según tu guion. Catálogo completo en README.md.
 //
 // Rejilla: 96 BPM, 4/4 → 1 compás = 2.5 s, 1 tiempo = 0.625 s. Posiciones: 'c9' (compás 9), 'c9.3' (tiempo 3),
 // 'c9.3y' (medio tiempo después). Duraciones: '2t' (tiempos), '1c' (compases) o segundos.
 // Regla: cada escena empieza en el tiempo 1 de su compás; en los tiempos 1–2 sale lo anterior y en el 3 entra el
 // título nuevo. Una idea por escena, ~3 compases cada una.
 ;(function () {
-  // TODO: los edificios de tu escenario (nombres exactos de la tabla en LEEME.md)
+  // TODO: los edificios de tu escenario (nombres exactos de la tabla en README.md)
   const SELECCION = ['Biblioteca', 'CCU', 'Edificio 2']
 
   window.ESCENARIO = {

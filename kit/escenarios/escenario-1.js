@@ -3,7 +3,7 @@
 // Rejilla: 96 BPM, 4/4 → 1 compás = 2.5 s, 1 tiempo = 0.625 s. Posiciones: 'c9' (compás 9), 'c9.3' (tiempo 3),
 // 'c9.3y' (medio tiempo después). Duraciones: '2t' (tiempos), '1c' (compases) o segundos.
 // Regla de transiciones: cada escena empieza en el tiempo 1 de su compás; en los tiempos 1–2 sale lo anterior y en
-// el 3 entra el título nuevo. Ver LEEME.md para el catálogo de acciones.
+// el 3 entra el título nuevo. Ver README.md para el catálogo de acciones.
 //
 // Edificios por nombre: 'Edificio 4', 'Edificio 5 y 6', 'CRGS', 'Rectoría', 'ESTOA', 'CCU', 'Biblioteca',
 // 'Edificio 2', 'Edificio 3', 'Edificio 9', 'Residencias', o el nombre de un edificio nuevo.

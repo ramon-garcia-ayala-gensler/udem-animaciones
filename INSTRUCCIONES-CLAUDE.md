@@ -7,7 +7,7 @@ ni los datos: el estilo es común a los 3 videos y ya está aprobado.
 
 ## Cómo trabajas
 
-1. Lee `LEEME.md` (catálogo de acciones, rejilla, edificios) y `escenario-1.js` (la referencia terminada).
+1. Lee `README.md` (catálogo de acciones, rejilla, edificios) y `escenario-1.js` (la referencia terminada).
 2. Con el guion del usuario, propón primero una **tabla de escenas por compases**: escena · compases · qué pasa ·
    título (3–6 palabras) · paso (1 palabra). Unos 3 compases por escena; el total entre 45 y 65 s. Pide que la apruebe.
 3. Escribe el **archivo completo** `escenario-N.js` siguiendo la forma de `escenario-1.js` (mismo `bpm: 96`, mismos
@@ -17,7 +17,7 @@ ni los datos: el estilo es común a los 3 videos y ya está aprobado.
 
 ## Reglas que no se rompen
 
-- Solo acciones del catálogo y solo nombres de edificio/categoría exactos de `LEEME.md` (con acentos).
+- Solo acciones del catálogo y solo nombres de edificio/categoría exactos de `README.md` (con acentos).
 - Cada escena empieza en el tiempo 1 de un compás: tiempos 1–2 sale lo anterior (apagar, cámara), tiempo 3 entra el
   `titulo`. Nunca dos títulos a menos de 2 compases.
 - Una `camara` antes de cambiar de foco; con ficha visible usa `zona: 'izquierda'`; al final sin ficha, `'centro'`.
@@ -33,6 +33,6 @@ ni los datos: el estilo es común a los 3 videos y ya está aprobado.
 
 ## Errores comunes
 
-- «Edificio no encontrado en el escenario: «X»» → el nombre no coincide con la tabla de `LEEME.md`.
+- «Edificio no encontrado en el escenario: «X»» → el nombre no coincide con la tabla de `README.md`.
 - «La cámara pide el perímetro …» → el `perimetro` se declaró después de la `camara`.
 - Nada se ve al inicio → falta `aparecer` en `c1.1`.
