@@ -14,20 +14,20 @@ window.PIEL = {
 
   // grosores en px a 1080p (se escalan con el lienzo)
   linea: {
-    envolvente: 3.2, // contorno de cada edificio: la «línea gruesa» del dibujo
+    envolvente: 2.8, // contorno de cada edificio: la «línea gruesa» del dibujo
     espacio: 1.1, // divisiones entre espacios
     apagado: 1.4, // contorno de edificios apagados
-    contexto: 1, // calles, banquetas, predio
+    contexto: 0.9, // calles, banquetas, predio
     perimetro: 5, // triángulo / HUB
     flecha: 3.5,
   },
 
   contexto: {
-    vialidad: '#D8D8D4',
-    banquetas: '#E4E4E0',
-    verde: '#CFE3C4',
-    limite: '#C4C4BE',
-    edificios: '#DCDCD8',
+    vialidad: '#E2E2DE',
+    banquetas: '#EEEEEA',
+    verde: '#DDEBD5',
+    limite: '#CFCFCA',
+    edificios: '#E6E6E2',
   },
 
   // Categoría de espacio (= dashboard --cat-*)

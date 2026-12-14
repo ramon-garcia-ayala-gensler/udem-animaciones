@@ -129,7 +129,50 @@
     return { espacios, edificios, contexto: ctx, predio: predio ? predio.pts : null }
   }
 
-  function nuevoEdificio({ id, nombre, pts, z0, z1, contexto = false, nuevo = false }) {
+  // Simplifica un contorno cerrado: Douglas-Peucker (tolerancia en m) y quita quiebres casi rectos
+  function simplificar(pts, tol = 1.2, angMin = 10) {
+    const p = []
+    for (let i = 0; i < pts.length; i += 2) p.push([pts[i], pts[i + 1]])
+    if (p.length <= 4) return pts
+    const dp = (a, b) => {
+      let mx = 0, k = -1
+      const [x0, y0] = p[a], [x1, y1] = p[b]
+      const L = Math.hypot(x1 - x0, y1 - y0) || 1
+      for (let i = a + 1; i < b; i++) {
+        const d = Math.abs((x1 - x0) * (y0 - p[i][1]) - (x0 - p[i][0]) * (y1 - y0)) / L
+        if (d > mx) (mx = d), (k = i)
+      }
+      return mx > tol ? [...dp(a, k).slice(0, -1), ...dp(k, b)] : [a, b]
+    }
+    // el anillo se parte en el vértice más lejano al primero
+    let far = 0, dmax = 0
+    for (let i = 1; i < p.length; i++) {
+      const d = Math.hypot(p[i][0] - p[0][0], p[i][1] - p[0][1])
+      if (d > dmax) (dmax = d), (far = i)
+    }
+    p.push(p[0])
+    const idx = [...dp(0, far).slice(0, -1), ...dp(far, p.length - 1).slice(0, -1)]
+    const q = idx.map((i) => p[i])
+    // quita vértices donde el contorno casi no gira
+    let cambio = true
+    while (cambio && q.length > 4) {
+      cambio = false
+      for (let i = 0; i < q.length; i++) {
+        const a = q[(i - 1 + q.length) % q.length], b = q[i], c = q[(i + 1) % q.length]
+        let d = Math.abs(Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0])) * (180 / Math.PI)
+        if (d > 180) d = 360 - d
+        if (d < angMin) {
+          q.splice(i, 1)
+          cambio = true
+          break
+        }
+      }
+    }
+    return Float32Array.from(q.flat())
+  }
+
+  function nuevoEdificio({ id, nombre, pts: pts0, z0, z1, contexto = false, nuevo = false }) {
+    const pts = nuevo ? pts0 : simplificar(pts0)
     let cx = 0, cy = 0
     const n = pts.length / 2
     for (let i = 0; i < n; i++) (cx += pts[2 * i]), (cy += pts[2 * i + 1])
@@ -472,6 +515,7 @@
       col: new Array(ns),
       dim: new Float32Array(ns),
       etq: new Float32Array(ne),
+      color: new Float32Array(ne),
       titulo: null,
       ficha: null,
       resalte: null,
@@ -482,7 +526,7 @@
     }
     const neutro = hex(P.neutro)
     for (let i = 0; i < ns; i++) S.col[i] = G.espacios[i].nuevo ? hex(P.categorias[G.espacios[i].cat] ?? P.neutro) : neutro
-    for (const b of G.edificios) if (b.contexto) S.sube[b.i] = 0
+    for (const b of G.edificios) if (b.nuevo) S.color[b.i] = 1
 
     for (const a of C.acciones) {
       if (t < a.t0) continue
@@ -520,6 +564,7 @@
       eds.forEach((b, k) => {
         const q = escalon(a, k, eds.length, t, 0.5)
         if (q <= 0) return
+        S.color[b.i] = lerp(S.color[b.i], a.por === 'neutro' ? 0 : 1, q)
         for (const i of b.esp) {
           const s = M.G.espacios[i]
           const c = a.por === 'neutro' ? P.neutro : a.por === 'grupo' ? a.paleta[s.grupo] : a.paleta[a.cats[i]]
@@ -667,15 +712,16 @@
 
     if (b.contexto) {
       // volumen de contexto: caja blanca de línea gris
-      const z1 = b.z1 * sube
-      cajaLinea(ctx, b, 0, z1, pr, P.tinta3, P.linea.apagado, S.cam, '#FFFFFF')
+      solido(ctx, b, 0, b.z1 * sube, pr, S.cam, P.tinta3, P.linea.apagado, 1)
       return
     }
+    // vidrio: 0 = sólido blanco (sin datos o apagado), 1 = se ven los espacios con su color
+    const vidrio = b.caja ? on * S.color[b.i] : 1
     // espacios por nivel, de abajo hacia arriba y de atrás hacia adelante
     const esp = b.esp.map((i) => G.espacios[i])
     esp.sort((x, y) => x.z - y.z || pr(y.cx, y.cy)[2] - pr(x.cx, x.cy)[2])
     const r = (S.cam.az * Math.PI) / 180, ca = Math.cos(r), sa = Math.sin(r)
-    for (const s of esp) {
+    for (const s of vidrio > 0.01 ? esp : []) {
       const k = s.rango ?? 0
       const f = clamp(sube * nN - k) // este nivel crece de 0 a 1
       if (f <= 0) continue
@@ -688,7 +734,7 @@
         const nv = nx * sa + ny * ca
         if (nv >= -0.02) continue
         const nu = nx * ca - ny * sa
-        const luz = lerp(0.97, 0.8 + 0.1 * nu, on * (1 - S.dim[s.i] * 0.6))
+        const luz = lerp(0.97, 0.86 + 0.07 * nu, on * (1 - S.dim[s.i] * 0.6))
         const a = pr(x0, y0, z0), bb = pr(x1, y1, z0), cc = pr(x1, y1, z1), d = pr(x0, y0, z1)
         ctx.fillStyle = rgb([c[0] * luz, c[1] * luz, c[2] * luz])
         ctx.beginPath()
@@ -705,8 +751,8 @@
       }
       ctx.fill()
       // bordes de la tapa
-      ctx.strokeStyle = rgb(mixc(gris, tinta, on * (1 - S.dim[s.i] * 0.7)), lerp(0.4, 0.5, on) * clamp(S.cam.zoom / 4, 0.45, 1))
-      ctx.lineWidth = P.linea.espacio * clamp(S.cam.zoom / 4, 0.6, 1)
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)'
+      ctx.lineWidth = P.linea.espacio * clamp(S.cam.zoom / 4, 0.7, 1.3)
       ctx.beginPath()
       for (const [x0, y0, x1, y1] of s.bordes) {
         const a = pr(x0, y0, z1), bb = pr(x1, y1, z1)
@@ -718,8 +764,11 @@
     const zTop = b.z0 + (b.z1 - b.z0) * clamp(sube)
     const col = rgb(mixc(gris, tinta, on))
     const ancho = lerp(P.linea.apagado, P.linea.envolvente, on)
-    if (b.caja) cajaLinea(ctx, b, b.z0, zTop, pr, col, ancho, S.cam, null)
-    else {
+    if (b.caja) {
+      if (vidrio < 0.99) solido(ctx, b, b.z0, zTop, pr, S.cam, col, ancho, 1 - vidrio)
+      // vidrio: los muros velan un poco los espacios de atrás y tapan sus propias líneas ocultas
+      if (vidrio > 0.01) solido(ctx, b, b.z0, zTop, pr, S.cam, col, ancho, vidrio, 0.38)
+    } else {
       ctx.strokeStyle = col
       ctx.lineWidth = ancho
       poli(ctx, b.pts, (x, y) => pr(x, y, b.z0))
@@ -756,7 +805,7 @@
       }
       // vértice de silueta: entre un lado visible y uno oculto (o entre lados visibles con quiebre fuerte)
       const prev = (k - 1 + n) % n
-      if (vis[k] !== vis[prev] || (vis[k] && vis[prev] && b.convexo[k] && esquina(b.lados[prev], b.lados[k]))) {
+      if (b.convexo[k] && (vis[k] !== vis[prev] || (vis[k] && vis[prev] && esquina(b.lados[prev], b.lados[k])))) {
         const a = pr(x0, y0, z0), c = pr(x0, y0, z1)
         ctx.moveTo(a[0], a[1]), ctx.lineTo(c[0], c[1])
       }
@@ -767,6 +816,47 @@
     ctx.stroke()
   }
   const esquina = (l1, l2) => l1[4] * l2[4] + l1[5] * l2[5] < 0.85
+
+  // Sólido blanco con línea: muros visibles de atrás hacia adelante (cada uno tapa las líneas que quedan detrás),
+  // aristas verticales solo en quiebres reales, y la tapa al final. Así no hay líneas ocultas a la vista.
+  function solido(ctx, b, z0, z1, pr, cam, color, ancho, alfa, velo = 1) {
+    if (z1 - z0 < 0.01 || alfa <= 0) return
+    const r = (cam.az * Math.PI) / 180, ca = Math.cos(r), sa = Math.sin(r)
+    const n = b.lados.length
+    const vis = b.lados.map(([, , , , nx, ny]) => nx * sa + ny * ca < 0)
+    const muros = []
+    b.lados.forEach((l, k) => {
+      if (!vis[k]) return
+      const [x0, y0, x1, y1, nx, ny] = l
+      muros.push([k, pr((x0 + x1) / 2, (y0 + y1) / 2)[2], nx * ca - ny * sa])
+    })
+    muros.sort((m1, m2) => m2[1] - m1[1])
+    ctx.save()
+    ctx.globalAlpha = alfa
+    ctx.strokeStyle = color
+    ctx.lineWidth = ancho
+    for (const [k, , nu] of muros) {
+      const [x0, y0, x1, y1] = b.lados[k]
+      const a = pr(x0, y0, z0), bb = pr(x1, y1, z0), c = pr(x1, y1, z1), d = pr(x0, y0, z1)
+      const luz = 0.955 + 0.035 * nu
+      ctx.fillStyle = rgb([255 * luz, 255 * luz, 255 * luz], velo)
+      ctx.beginPath()
+      ctx.moveTo(a[0], a[1]), ctx.lineTo(bb[0], bb[1]), ctx.lineTo(c[0], c[1]), ctx.lineTo(d[0], d[1])
+      ctx.closePath()
+      ctx.fill()
+      ctx.beginPath()
+      ctx.moveTo(a[0], a[1]), ctx.lineTo(bb[0], bb[1])
+      const prev = (k - 1 + n) % n, next = (k + 1) % n
+      if (!vis[prev] || esquina(b.lados[prev], b.lados[k])) ctx.moveTo(a[0], a[1]), ctx.lineTo(d[0], d[1])
+      if (!vis[next] || esquina(b.lados[k], b.lados[next])) ctx.moveTo(bb[0], bb[1]), ctx.lineTo(c[0], c[1])
+      ctx.stroke()
+    }
+    ctx.fillStyle = '#FFFFFF'
+    poli(ctx, b.pts, (x, y) => pr(x, y, z1))
+    if (velo >= 1) ctx.fill()
+    ctx.stroke()
+    ctx.restore()
+  }
 
   function poli(ctx, pts, f) {
     ctx.beginPath()
@@ -875,15 +965,20 @@
     lista.sort((p, q) => p.y - q.y)
     const puestas = []
     for (const e of lista) {
-      let L = 30
-      for (let k = 0; k < 6; k++) {
-        const yy = e.y - L - 18
-        const choca = puestas.some((o) => Math.abs(o.x - e.x) < (o.w + e.w) / 2 + 8 && Math.abs(o.yy - yy) < 38)
-        if (!choca) break
-        L += 30
+      // guía corta; si choca, primero se corre el nombre de lado y solo después se alarga la guía
+      let L = 20, dx = 0
+      const choca = (x, yy) => puestas.some((o) => Math.abs(o.x + o.dx - x) < (o.w + e.w) / 2 + 8 && Math.abs(o.yy - yy) < 36)
+      buscar: for (const l of [20, 44, 68]) for (const d of [0, 1, -1]) {
+        const desp = d * (e.w / 2 + 12)
+        if (!choca(e.x + desp, e.y - l - 16)) {
+          L = l
+          dx = desp
+          break buscar
+        }
       }
       e.L = L
-      e.yy = e.y - L - 18
+      e.dx = dx
+      e.yy = e.y - L - 16
       puestas.push(e)
     }
     return puestas
@@ -900,18 +995,20 @@
     ctx.save()
     ctx.globalAlpha = a
     const T = P.texto.edificio
-    ctx.strokeStyle = on > 0.5 ? P.tinta : P.tinta3
-    ctx.lineWidth = 1.6
+    ctx.strokeStyle = P.tinta3
+    ctx.lineWidth = 1.2
     ctx.beginPath()
     ctx.moveTo(x, y - 4)
-    ctx.lineTo(x, y - L * a)
+    const conNodo = nodo > 0.01
+    ctx.lineTo(x, e.yy + (e.dx || conNodo ? 0 : 16))
+    if (e.dx && !conNodo) ctx.lineTo(x + e.dx - Math.sign(e.dx) * (e.w / 2), e.yy)
     ctx.stroke()
     ctx.fillStyle = ctx.strokeStyle
     ctx.beginPath()
     ctx.arc(x, y - 3, 3, 0, Math.PI * 2)
     ctx.fill()
     const yy = e.yy + 18 * (1 - a)
-    const px = lerp(x, x + 26 + e.w / 2, out(nodo)) // con nodo, el nombre se corre a la derecha
+    const px = lerp(x + e.dx, x + 26 + e.w / 2, out(nodo)) // con nodo, el nombre se corre a la derecha
     ctx.fillStyle = 'rgba(255,255,255,0.92)'
     redondo(ctx, px - e.w / 2, yy - 16, e.w, 32, 8)
     ctx.fill()
