@@ -29,7 +29,7 @@ zip) + repo público.
 | Textos | Título corto por paso (3–6 palabras) + ficha/treemap con cifras. | 2026-12-14 |
 | Repo | GitHub **público** en la cuenta personal (`ramon-garcia-ayala-gensler`). Pendiente confirmar el contenido de datos antes de publicar (sin personas ni .xlsx). | 2026-12-14 |
 | Cifras de escenario | Los mixes de los pasos 6 y 7 se rotulan «Escenario»; el reparto por espacio es aleatorio con semilla fija (siempre igual). | 2026-12-14 |
-| Estilo | «Dibujo 3D, línea gruesa»: axonométrico, contorno oscuro grueso, rellenos planos, fondo blanco. Referencia de oficio: CAT-TRACSA (orden del pintor). | 2026-12-14 |
+| Estilo | «Dibujo 3D, línea gruesa» + **estilo de la app** (UDEM-Scenario-Dashboard): sólidos blancos con línea sin líneas ocultas, vidrio cuando llevan datos, divisiones blancas; interfaz con tokens del dashboard (tarjeta Stats con KPI + treemap + tabla, control segmentado de pasos, rótulos en mayúsculas). Pedido: «más limpio», «usa el estilo de la app». | 2026-12-14 |
 
 ## Estructura
 
@@ -52,3 +52,7 @@ zip) + repo público.
   caja de línea gruesa por edificio (no en contornos > 10,000 m² como ESTOA), triángulo mínimo calculado (penaliza
   triángulos delgados), etiquetas sin encimarse, HUB con nodos en la punta de la guía. Edificio nuevo 58 × 20 m,
   4 niveles, en el lote [-193,-164,-59,-121] (medido de la captura).
+- 2026-12-14 · Usuario: «mayor limpieza de líneas» → contornos simplificados (DP 1.2 m), sólidos blancos por orden del
+  pintor (sin líneas ocultas), vidrio para los coloreados, divisiones blancas, guías cortas, contexto tenue.
+- 2026-12-14 · Usuario: «más limpio, usa el estilo de la app» → interfaz con tokens del dashboard (tarjeta Stats,
+  control segmentado de pasos, etiquetas con halo sin pastilla, botón negro para HUB/Escenario), líneas más finas.

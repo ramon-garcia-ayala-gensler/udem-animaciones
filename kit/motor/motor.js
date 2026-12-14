@@ -306,12 +306,13 @@
       }
       acciones.push(a)
     }
+    const pasos = titulos.map((a, k) => a.paso || String(k + 1))
     titulos.forEach((a, k) => {
       a.n = k + 1
       a.salida = titulos[k + 1] ? titulos[k + 1].t0 - 2 * T.tiempo : Infinity
     })
     const fin = E.duracion ? T.pos(E.duracion) : Math.max(...acciones.map((a) => a.t1))
-    return { acciones, nTitulos: titulos.length, duracion: fin }
+    return { acciones, nTitulos: titulos.length, pasos, duracion: fin }
   }
 
   // Triángulo de área mínima que contiene los puntos (por rectas de apoyo), separado «margen» metros
@@ -389,7 +390,7 @@
       x0 = Math.min(x0, u), x1 = Math.max(x1, u), y0 = Math.min(y0, v), y1 = Math.max(y1, v)
     }
     // zona disponible (la ficha vive a la derecha)
-    const caja = zona === 'centro' ? [P.margen, 200, W - P.margen, H - 120] : [40, 170, P.ficha.x - 40, H - 110]
+    const caja = zona === 'centro' ? [P.margen, 210, W - P.margen, H - 90] : [40, 210, P.ui.ficha.x - 40, H - 70]
     const zoom = Math.min((caja[2] - caja[0]) / (x1 - x0), (caja[3] - caja[1]) / (y1 - y0)) * zoomExtra
     // centro en coordenadas de mundo: se busca el punto del mundo que cae en el centro de la caja
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 // en pantalla con zoom 1 y origen 0
@@ -617,9 +618,9 @@
       })
       const entra = a.prev ? 1 : out(clamp((t - a.t0) / (2 * M.T.tiempo)))
       const sale = a.salida != null && t >= a.salida ? inOut(clamp((t - a.salida) / (2 * M.T.tiempo))) : 0
-      const tit = a.prev && q < 0.5 ? { titulo: a.prev.titulo, sub: a.prev.sub, pastilla: a.prev.pastilla } : a
+      const tit = a.prev && q < 0.5 ? { titulo: a.prev.titulo, sub: a.prev.sub, pastilla: a.prev.pastilla, kpi: a.prev.kpi } : a
       const cambio = a.prev && a.prev.titulo !== a.titulo ? Math.abs(q - 0.5) * 2 : 1
-      S.ficha = { titulo: tit.titulo, sub: tit.sub, pastilla: tit.pastilla, unidad: a.unidad || 'm2', items, entra, sale, cambio }
+      S.ficha = { titulo: tit.titulo, sub: tit.sub, pastilla: tit.pastilla, kpi: tit.kpi, unidad: a.unidad || 'm2', items, entra, sale, cambio }
     },
     fichaSale() {},
     perimetro(S, a, p, t, M) {
@@ -990,40 +991,38 @@
   }
 
   function dibujarEtiqueta(ctx, e, S) {
-    const { b, x, y, a, L, nodo } = e
+    const { b, x, y, a, nodo } = e
     const on = S.on[b.i]
+    const T = { ...P.texto.edificio, color: on > 0.5 ? P.tinta : P.tinta2 }
     ctx.save()
     ctx.globalAlpha = a
-    const T = P.texto.edificio
+    const conNodo = nodo > 0.01
     ctx.strokeStyle = P.tinta3
     ctx.lineWidth = 1.2
     ctx.beginPath()
     ctx.moveTo(x, y - 4)
-    const conNodo = nodo > 0.01
-    ctx.lineTo(x, e.yy + (e.dx || conNodo ? 0 : 16))
-    if (e.dx && !conNodo) ctx.lineTo(x + e.dx - Math.sign(e.dx) * (e.w / 2), e.yy)
+    ctx.lineTo(x, e.yy + (e.dx || conNodo ? 0 : 8))
+    if (e.dx && !conNodo) ctx.lineTo(x + e.dx - Math.sign(e.dx) * (e.w / 2 - 6), e.yy)
     ctx.stroke()
-    ctx.fillStyle = ctx.strokeStyle
+    ctx.fillStyle = P.tinta
     ctx.beginPath()
     ctx.arc(x, y - 3, 3, 0, Math.PI * 2)
     ctx.fill()
-    const yy = e.yy + 18 * (1 - a)
-    const px = lerp(x + e.dx, x + 26 + e.w / 2, out(nodo)) // con nodo, el nombre se corre a la derecha
-    ctx.fillStyle = 'rgba(255,255,255,0.92)'
-    redondo(ctx, px - e.w / 2, yy - 16, e.w, 32, 8)
-    ctx.fill()
-    texto(ctx, b.nombre, px, yy + 7, { ...T, color: on > 0.5 ? P.tinta : P.tinta2, alin: 'center' })
-    if (nodo > 0) {
+    const yy = e.yy + 12 * (1 - a)
+    // con nodo, el nombre sube sobre el nodo (las flechas llegan por los lados sin tocar el texto)
+    const px = lerp(x + e.dx, x, out(nodo))
+    texto(ctx, b.nombre, px, yy + 7 - 30 * out(nodo), { ...T, alin: 'center', halo: 7 })
+    if (conNodo) {
       ctx.fillStyle = '#FFFFFF'
       ctx.strokeStyle = P.tinta
-      ctx.lineWidth = 4
+      ctx.lineWidth = 3
       ctx.beginPath()
-      ctx.arc(x, yy, 15 * nodo, 0, Math.PI * 2)
+      ctx.arc(x, yy, 13 * nodo, 0, Math.PI * 2)
       ctx.fill()
       ctx.stroke()
       ctx.fillStyle = P.tinta
       ctx.beginPath()
-      ctx.arc(x, yy, 6 * nodo, 0, Math.PI * 2)
+      ctx.arc(x, yy, 5 * nodo, 0, Math.PI * 2)
       ctx.fill()
     }
     ctx.restore()
@@ -1055,12 +1054,17 @@
     const [x, y] = pr(cx / n, cy / n, 0)
     ctx.save()
     ctx.globalAlpha = q
-    const w = 168, hh = 72
-    const yy = y + 20 * (1 - q)
+    const Th = { tam: 34, peso: 700, color: '#FFFFFF', alin: 'center', tracking: 3 }
+    const w = medir(ctx, h.etiqueta, Th) + 56, hh = 62
+    const yy = y + 16 * (1 - q)
+    ctx.shadowColor = 'rgba(0,0,0,0.18)'
+    ctx.shadowBlur = 18
+    ctx.shadowOffsetY = 6
     ctx.fillStyle = P.tinta
-    redondo(ctx, x - w / 2, yy - hh / 2, w, hh, hh / 2)
+    redondo(ctx, x - w / 2, yy - hh / 2, w, hh, 14)
     ctx.fill()
-    texto(ctx, h.etiqueta, x, yy + 15, { tam: 44, peso: 750, color: '#FFFFFF', alin: 'center', tracking: 4 })
+    ctx.shadowColor = 'transparent'
+    texto(ctx, h.etiqueta, x, yy + 12, Th)
     ctx.restore()
   }
 
@@ -1102,102 +1106,181 @@
     ctx.restore()
   }
 
-  // ───────────────────────── interfaz: título, ficha, leyenda ─────────────────────────
+  // ───────────────────────── interfaz (estilo del UDEM-Scenario-Dashboard) ─────────────────────────
+  // Tokens de la app: tarjetas blancas con separador de 1 px y sombra suave, rótulos en mayúsculas pequeñas con
+  // tracking, cifras KPI grandes con la unidad en gris, control segmentado gris con pastilla blanca, sin color de acento.
+  const UI = () => P.ui
+
+  function tarjeta(ctx, x, y, w, h, r, alfa = 1) {
+    ctx.save()
+    ctx.globalAlpha *= alfa
+    ctx.shadowColor = 'rgba(0,0,0,0.07)'
+    ctx.shadowBlur = 36
+    ctx.shadowOffsetY = 10
+    ctx.fillStyle = '#FFFFFF'
+    redondo(ctx, x, y, w, h, r)
+    ctx.fill()
+    ctx.shadowColor = 'transparent'
+    ctx.strokeStyle = 'rgba(0,0,0,0.07)'
+    ctx.lineWidth = 1.5
+    ctx.stroke()
+    ctx.restore()
+  }
+
   function dibujarTitulo(ctx, M, S) {
-    const m = P.margen
-    const st = P.texto.sobretitulo
-    const n = S.titulo ? S.titulo.n : 0
-    texto(ctx, `${M.E.sobretitulo || 'UDEM'}`.toUpperCase(), m, m + 4, st)
-    if (n) {
-      const w = medir(ctx, `${M.E.sobretitulo || 'UDEM'}`.toUpperCase(), st)
-      texto(ctx, `  ·  ${String(n).padStart(2, '0')} / ${String(S.titulo.total).padStart(2, '0')}`, m + w, m + 4, { ...st, color: P.tinta3 })
+    const u = UI(), m = P.margen
+    texto(ctx, `${M.E.sobretitulo || 'UDEM'}`.toUpperCase(), m, u.titulo.y - 58, P.texto.sobretitulo)
+    // control segmentado con los pasos (como «Modelo · Vicerrectorías · Escenarios» de la app)
+    const pasos = M.C.pasos
+    if (pasos.length > 1) {
+      const T = P.texto.segmento, Ta = { ...T, peso: 600, color: P.tinta }
+      const anchos = pasos.map((p) => medir(ctx, p, Ta) + 2 * u.segmento.pad)
+      const W = anchos.reduce((t, w) => t + w, 0) + 8
+      const x0 = P.lienzo.ancho - m - W, y0 = u.segmento.y, h = u.segmento.alto
+      ctx.fillStyle = P.relleno
+      redondo(ctx, x0, y0, W, h, 10)
+      ctx.fill()
+      // la pastilla blanca se desliza al paso actual
+      const xs = []
+      let x = x0 + 4
+      for (const w of anchos) xs.push(x), (x += w)
+      const n = S.titulo ? S.titulo.n : 0
+      const ent = S.titulo ? S.titulo.entra : 0
+      const iA = Math.max(0, n - 2), iB = Math.max(0, n - 1)
+      const px = lerp(xs[iA], xs[iB], n > 1 ? inOut(ent) : 1), pw = lerp(anchos[iA], anchos[iB], n > 1 ? inOut(ent) : 1)
+      if (n) {
+        ctx.save()
+        ctx.globalAlpha = n === 1 ? ent : 1
+        ctx.shadowColor = 'rgba(0,0,0,0.14)'
+        ctx.shadowBlur = 4
+        ctx.shadowOffsetY = 1
+        ctx.fillStyle = '#FFFFFF'
+        redondo(ctx, px, y0 + 4, pw, h - 8, 7)
+        ctx.fill()
+        ctx.restore()
+      }
+      pasos.forEach((p, i) => {
+        const activo = i === iB && n > 0
+        texto(ctx, p, xs[i] + anchos[i] / 2, y0 + h / 2 + 6, { ...(activo ? Ta : T), alin: 'center' })
+      })
     }
     if (!S.titulo) return
     const { texto: tx, entra, sale } = S.titulo
     ctx.save()
     ctx.globalAlpha = entra * (1 - sale)
-    texto(ctx, tx, m, m + 74 + 16 * (1 - entra) - 10 * sale, P.texto.titulo)
-    // regla corta bajo el título
-    ctx.fillStyle = P.tinta
-    ctx.fillRect(m, m + 100, 56 * entra, 4)
+    texto(ctx, tx, m, u.titulo.y + 14 * (1 - entra) - 8 * sale, P.texto.titulo)
     ctx.restore()
   }
 
   function dibujarFicha(ctx, M, S) {
-    const F = S.ficha, Fp = P.ficha
+    const F = S.ficha, u = UI().ficha
     const alfa = F.entra * (1 - F.sale)
     if (alfa <= 0.005) return
+    const filas = u.filas
+    const x = u.x + 24 * (1 - F.entra) + 24 * F.sale, y = u.y, W = u.ancho
+    const hTree = u.treemap, hFila = u.fila
+    const total0 = F.items.reduce((t, i) => t + i.v, 0)
+    // filas visibles (fraccionarias mientras una cifra crece o se apaga): la tarjeta se ajusta suave
+    const nFilas = Math.min(filas, F.items.reduce((t, i) => t + clamp(i.v / Math.max(1, total0 * 0.004)), 0))
+    const H = 150 + hTree + 40 + nFilas * hFila + 66
     ctx.save()
     ctx.globalAlpha = alfa
-    const x = Fp.x + 30 * (1 - F.entra) + 30 * F.sale, y = Fp.y
-    ctx.fillStyle = '#FFFFFF'
-    redondo(ctx, x, y, Fp.ancho, Fp.alto, Fp.radio)
-    ctx.fill()
-    ctx.strokeStyle = P.tinta
-    ctx.lineWidth = Fp.borde
-    ctx.stroke()
+    tarjeta(ctx, x, y, W, H, 18)
+    const pad = 28
     const total = F.items.reduce((t, i) => t + i.v, 0)
+    // encabezado: rótulo, pastilla, KPI
     ctx.save()
     ctx.globalAlpha = alfa * F.cambio
-    texto(ctx, F.titulo, x + 28, y + 48, P.texto.fichaTitulo)
-    const sub = F.unidad === 'pct' ? F.sub || '' : `${fmt.format(total)} m²${F.sub ? ' · ' + F.sub : ''}`
-    texto(ctx, sub, x + 28, y + 78, { tam: 18, peso: 450, color: P.tinta2 })
+    texto(ctx, F.titulo.toUpperCase(), x + pad, y + 44, P.texto.rotulo)
     if (F.pastilla) {
-      const w = medir(ctx, F.pastilla.toUpperCase(), { tam: 14, peso: 700, tracking: 1.6 }) + 26
+      const Tp = { tam: 14, peso: 650, color: '#FFFFFF', tracking: 1.4 }
+      const w = medir(ctx, F.pastilla.toUpperCase(), Tp) + 24
       ctx.fillStyle = P.tinta
-      redondo(ctx, x + Fp.ancho - 28 - w, y + 26, w, 30, 15)
+      redondo(ctx, x + W - pad - w, y + 22, w, 32, 8)
       ctx.fill()
-      texto(ctx, F.pastilla.toUpperCase(), x + Fp.ancho - 28 - w / 2, y + 46, { tam: 14, peso: 700, color: '#FFFFFF', alin: 'center', tracking: 1.6 })
+      texto(ctx, F.pastilla.toUpperCase(), x + W - pad - w / 2, y + 43, { ...Tp, alin: 'center' })
     }
+    if (F.unidad === 'pct') {
+      texto(ctx, F.kpi || '', x + pad, y + 104, P.texto.kpi)
+    } else {
+      const num = fmt.format(total)
+      texto(ctx, num, x + pad, y + 104, P.texto.kpi)
+      texto(ctx, 'm²', x + pad + medir(ctx, num, P.texto.kpi) + 8, y + 104, P.texto.kpiUnidad)
+    }
+    texto(ctx, F.sub || '', x + pad, y + 134, P.texto.cuerpo2)
     ctx.restore()
+
     // treemap
-    const caja = [x + 24, y + 100, Fp.ancho - 48, Fp.alto - 124]
+    const caja = [x + pad - 4, y + 150, W - 2 * pad + 8, hTree]
     const celdas = squarify(F.items.filter((i) => i.v > 0.5), caja)
     const res = S.resalte
+    const tenueDe = (k) => (res && res.set ? (res.set.has(k) ? 0 : res.q) : 0)
     for (const c of celdas) {
-      const it = c.item
-      let col = hex(it.color)
-      let tenue = 0
-      if (res && res.set) tenue = res.set.has(it.k) ? 0 : res.q
-      col = mixc(col, BLANCO, tenue * 0.78)
-      ctx.fillStyle = rgb(col)
-      const g = 3
-      redondo(ctx, c.x + g, c.y + g, c.w - 2 * g, c.h - 2 * g, 8)
+      const it = c.item, tenue = tenueDe(it.k)
+      ctx.fillStyle = rgb(mixc(hex(it.color), BLANCO, tenue * 0.8))
+      const g = 2
+      redondo(ctx, c.x + g, c.y + g, c.w - 2 * g, c.h - 2 * g, 5)
       ctx.fill()
-      // etiqueta en pastilla blanca
       const pct = total ? (100 * it.v) / total : 0
       const l1 = it.label
       const l2 = F.unidad === 'pct' ? `${fmt.format(pct)} %` : `${fmt.format(it.v)} m² · ${fmt.format(pct)} %`
-      const T1 = { ...P.texto.celda, color: P.tinta }, T2 = { ...P.texto.celdaCifra, color: P.tinta2 }
-      const w = Math.max(medir(ctx, l1, T1), medir(ctx, l2, T2)) + 22
-      if (c.w - 2 * g > w + 10 && c.h - 2 * g > 66) {
+      const T1 = P.texto.celda, T2 = P.texto.celdaCifra
+      const w = Math.max(medir(ctx, l1, T1), medir(ctx, l2, T2)) + 18
+      if (c.w - 2 * g > w + 12 && c.h - 2 * g > 62) {
         ctx.save()
-        ctx.globalAlpha = alfa * (1 - tenue * 0.55)
-        ctx.fillStyle = 'rgba(255,255,255,0.94)'
-        redondo(ctx, c.x + 12, c.y + 12, w, 56, 7)
+        ctx.globalAlpha = alfa * (1 - tenue * 0.6)
+        ctx.fillStyle = 'rgba(255,255,255,0.82)'
+        redondo(ctx, c.x + 10, c.y + 10, w, 50, 6)
         ctx.fill()
-        texto(ctx, l1, c.x + 23, c.y + 36, T1)
-        texto(ctx, l2, c.x + 23, c.y + 58, T2)
-        ctx.restore()
-      } else if (c.w - 2 * g > 64 && c.h - 2 * g > 34) {
-        const s = `${fmt.format(pct)} %`
-        ctx.save()
-        ctx.globalAlpha = alfa * (1 - tenue * 0.55)
-        ctx.fillStyle = 'rgba(255,255,255,0.94)'
-        const ww = medir(ctx, s, T2) + 14
-        redondo(ctx, c.x + 9, c.y + 9, ww, 26, 6)
-        ctx.fill()
-        texto(ctx, s, c.x + 16, c.y + 28, T2)
+        texto(ctx, l1, c.x + 19, c.y + 31, T1)
+        texto(ctx, l2, c.x + 19, c.y + 51, T2)
         ctx.restore()
       }
     }
+
+    // tabla (es también la leyenda): punto · nombre · m² · %
+    let yy = y + 150 + hTree + 28
+    const xNum = x + W - pad - 92, xPct = x + W - pad
+    texto(ctx, F.unidad === 'pct' ? '' : 'M²', xNum, yy, { ...P.texto.rotuloChico, alin: 'right' })
+    texto(ctx, '% ÁREA', xPct, yy, { ...P.texto.rotuloChico, alin: 'right' })
+    yy += 12
+    const visibles = F.items.filter((i) => i.v > 0.5).slice(0, filas)
+    visibles.forEach((it, k) => {
+      const tenue = tenueDe(it.k)
+      const fy = yy + k * hFila + hFila / 2 + 6
+      ctx.save()
+      ctx.globalAlpha = alfa * clamp(it.v / Math.max(1, total * 0.004)) * (1 - tenue * 0.65)
+      ctx.fillStyle = it.color
+      ctx.beginPath()
+      ctx.arc(x + pad + 6, fy - 6, 6, 0, Math.PI * 2)
+      ctx.fill()
+      const fuerte = res && res.set && res.set.has(it.k) && res.q > 0.5
+      const Tf = { ...P.texto.fila, peso: fuerte ? 650 : P.texto.fila.peso }
+      texto(ctx, it.label, x + pad + 22, fy, Tf)
+      if (F.unidad !== 'pct') texto(ctx, fmt.format(it.v), xNum, fy, { ...Tf, alin: 'right' })
+      const pct = total ? (100 * it.v) / total : 0
+      texto(ctx, `${pct < 10 && pct > 0 && Math.abs(pct - Math.round(pct)) > 0.05 ? pct.toFixed(1) : fmt.format(pct)} %`, xPct, fy, { ...Tf, alin: 'right' })
+      ctx.restore()
+    })
+    // total
+    const ty = yy + nFilas * hFila + 10
+    ctx.fillStyle = 'rgba(0,0,0,0.08)'
+    ctx.fillRect(x + pad, ty, W - 2 * pad, 1.5)
+    const Tt = { ...P.texto.fila, peso: 650 }
+    texto(ctx, 'Total', x + pad, ty + 32, Tt)
+    if (F.unidad !== 'pct') texto(ctx, fmt.format(total), xNum, ty + 32, { ...Tt, alin: 'right' })
+    texto(ctx, '100 %', xPct, ty + 32, { ...Tt, alin: 'right' })
     ctx.restore()
   }
 
+  // Leyenda flotante (solo cuando no hay ficha: la tabla de la ficha ya es la leyenda)
   function dibujarLeyenda(ctx, M, S) {
     const L = S.leyenda
+    const F = S.ficha
+    const fichaVis = F ? F.entra * (1 - F.sale) : 0
+    const alfa = L.alfa * (1 - fichaVis)
+    if (alfa <= 0.01) return
     const pal = L.por === 'grupo' ? P.grupos : P.categorias
-    // solo las claves que existen en los edificios encendidos
     const vis = new Set()
     const cats = M.catsEn(S.t)
     for (const s of M.G.espacios) {
@@ -1205,21 +1288,22 @@
       vis.add(L.por === 'grupo' ? s.grupo : cats[s.i])
     }
     const claves = Object.keys(pal).filter((k) => vis.has(k))
-    ctx.save()
-    ctx.globalAlpha = L.alfa
-    let x = P.margen
-    const y = P.lienzo.alto - 64
     const T = P.texto.leyenda
-    const res = S.resalte
-    for (const k of claves) {
-      const tenue = res && res.set ? (res.set.has(k) ? 0 : res.q) : 0
-      ctx.globalAlpha = L.alfa * (1 - tenue * 0.6)
+    const anchos = claves.map((k) => 22 + medir(ctx, k, T))
+    const W = anchos.reduce((t, w) => t + w, 0) + (claves.length - 1) * 26 + 44
+    const h = 52, x0 = P.margen, y0 = P.lienzo.alto - P.margen - h + 24
+    ctx.save()
+    ctx.globalAlpha = alfa
+    tarjeta(ctx, x0, y0, W, h, 14)
+    let x = x0 + 22
+    claves.forEach((k, i) => {
       ctx.fillStyle = pal[k]
-      redondo(ctx, x, y - 16, 20, 20, 5)
+      ctx.beginPath()
+      ctx.arc(x + 6, y0 + h / 2, 6, 0, Math.PI * 2)
       ctx.fill()
-      texto(ctx, k, x + 30, y + 1, T)
-      x += 30 + medir(ctx, k, T) + 34
-    }
+      texto(ctx, k, x + 20, y0 + h / 2 + 6, T)
+      x += anchos[i] + 26
+    })
     ctx.restore()
   }
 

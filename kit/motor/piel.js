@@ -14,12 +14,12 @@ window.PIEL = {
 
   // grosores en px a 1080p (se escalan con el lienzo)
   linea: {
-    envolvente: 2.8, // contorno de cada edificio: la «línea gruesa» del dibujo
+    envolvente: 2.4, // contorno de cada edificio: la «línea gruesa» del dibujo
     espacio: 1.1, // divisiones entre espacios
-    apagado: 1.4, // contorno de edificios apagados
+    apagado: 1.2, // contorno de edificios apagados
     contexto: 0.9, // calles, banquetas, predio
-    perimetro: 5, // triángulo / HUB
-    flecha: 3.5,
+    perimetro: 3.5, // triángulo / HUB
+    flecha: 2.6,
   },
 
   contexto: {
@@ -54,20 +54,33 @@ window.PIEL = {
   acento: '#1D1D1F', // perímetro, nodos y flechas del HUB (tinta: el color se reserva para datos)
   lote: '#1D1D1F',
 
+  relleno: '#E8E8ED', // --fill de la app: fondo del control segmentado
+
   fuente: "'Inter', system-ui, sans-serif",
+  // Escala de la app (tokens.css) llevada a 1080p (~×1.4): label 13→18, body 15→20, title 28→46
   texto: {
-    sobretitulo: { tam: 20, peso: 600, color: '#6E6E73', tracking: 2.4, halo: 8 }, // «UDEM · ESCENARIO 1»
-    titulo: { tam: 60, peso: 650, color: '#1D1D1F', tracking: -1.2, halo: 14 },
-    edificio: { tam: 21, peso: 600, color: '#1D1D1F' },
-    fichaTitulo: { tam: 24, peso: 650, color: '#1D1D1F' },
-    celda: { tam: 19, peso: 600 },
-    celdaCifra: { tam: 17, peso: 450 },
-    leyenda: { tam: 19, peso: 500, color: '#1D1D1F', halo: 8 },
+    sobretitulo: { tam: 17, peso: 600, color: '#6E6E73', tracking: 1.8, halo: 8 }, // «UDEM · ESCENARIO 1»
+    titulo: { tam: 46, peso: 600, color: '#1D1D1F', tracking: -0.9, halo: 14 },
+    segmento: { tam: 16, peso: 500, color: '#636366' }, // --ink-segment
+    edificio: { tam: 19, peso: 600, color: '#1D1D1F' },
+    rotulo: { tam: 15, peso: 600, color: '#6E6E73', tracking: 1.5 }, // «ÁREA POR GRUPO» (como «STATS»)
+    rotuloChico: { tam: 13, peso: 600, color: '#6E6E73', tracking: 1.2 },
+    kpi: { tam: 46, peso: 500, color: '#1D1D1F', tracking: -1 }, // «12,450»
+    kpiUnidad: { tam: 22, peso: 500, color: '#6E6E73' }, // «m²»
+    cuerpo2: { tam: 17, peso: 450, color: '#6E6E73' },
+    fila: { tam: 17, peso: 450, color: '#1D1D1F' },
+    celda: { tam: 15, peso: 600, color: '#1D1D1F' },
+    celdaCifra: { tam: 14, peso: 450, color: '#515154' }, // --ink-on-glass
+    leyenda: { tam: 16, peso: 500, color: '#1D1D1F' },
   },
 
   // Composición (px a 1080p)
   margen: 88,
-  ficha: { x: 1300, y: 250, ancho: 532, alto: 560, radio: 18, borde: 2.4 },
+  ui: {
+    titulo: { y: 152 }, // línea base del título
+    segmento: { y: 66, alto: 44, pad: 18 },
+    ficha: { x: 1336, y: 176, ancho: 496, treemap: 290, fila: 34, filas: 8 },
+  },
 
   // Cámara axonométrica
   camara: { azimut: -28, elevacion: 38, exagerarZ: 1.6 },

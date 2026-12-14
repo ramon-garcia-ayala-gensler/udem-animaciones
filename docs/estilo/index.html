@@ -32,11 +32,13 @@
 <body>
 <main>
   <div class="sobre">UDEM · Animaciones de escenarios · Piel compartida</div>
-  <h1>Dibujo axonométrico, línea gruesa</h1>
+  <h1>Estilo del Campus Explorer, en axonométrico</h1>
   <div class="regla"></div>
-  <p>Una sola piel para las 3 animaciones. Vive en <code>kit/motor/piel.js</code>: cambiar ahí cambia las tres. Fondo blanco
-    limpio, el campus como dibujo 3D con su envolvente en línea gruesa, rellenos planos con los colores de datos del
-    dashboard y una ficha (treemap) a la derecha. 16:9, 1920 × 1080.</p>
+  <p>Una sola piel para las 3 animaciones. Vive en <code>kit/motor/piel.js</code>: cambiar ahí cambia las tres. Toma el lenguaje
+    del UDEM-Scenario-Dashboard (Apple pro-app: grises del sistema, sin color de acento, el color es de los datos):
+    tarjeta «Stats» con KPI, treemap y tabla; control segmentado con los pasos; rótulos en mayúsculas pequeñas. El
+    campus es un dibujo 3D limpio: sólidos blancos con línea (sin líneas ocultas) que se vuelven vidrio cuando muestran
+    datos. 16:9, 1920 × 1080, fondo blanco.</p>
 
   <h2>Cuatro cuadros clave (escenario 1)</h2>
   <div class="cuadros">
@@ -69,22 +71,24 @@
 
   <h2>Línea (px a 1080p)</h2>
   <div class="lineas">
-    <div><span class="l" style="height:5px"></span>Perímetro / HUB · 5 → 8.5 al cerrar</div>
-    <div><span class="l" style="height:3.2px"></span>Envolvente del edificio · 3.2 (la «línea gruesa»)</div>
-    <div><span class="l" style="height:1.4px;background:#AEAEB2"></span>Edificio apagado · 1.4 gris</div>
-    <div><span class="l" style="height:1.1px;opacity:.5"></span>División entre espacios · 1.1 (más fina al alejarse)</div>
-    <div><span class="l" style="height:1px;background:#D8D8D4"></span>Contexto (calles, banquetas, predio) · 1</div>
+    <div><span class="l" style="height:3.5px"></span>Perímetro / HUB · 3.5 → 6 al cerrar</div>
+    <div><span class="l" style="height:2.4px"></span>Envolvente del edificio · 2.4 (sólido blanco; vidrio cuando lleva datos)</div>
+    <div><span class="l" style="height:1.2px;background:#AEAEB2"></span>Edificio apagado · 1.2 gris</div>
+    <div><span class="l" style="height:1.2px;background:#e5e5ea"></span>División entre espacios · blanca (como las aristas del 3D de la app)</div>
+    <div><span class="l" style="height:1px;background:#E2E2DE"></span>Contexto (calles, banquetas, predio) · 0.9</div>
   </div>
 
-  <h2>Tipografía y composición</h2>
+  <h2>Interfaz (tokens del dashboard × 1.4)</h2>
   <table>
-    <tr><td>Familia</td><td>Inter (local, sin internet)</td></tr>
-    <tr><td>Sobretítulo</td><td>20 px · 600 · mayúsculas +2.4 · «UDEM · ESCENARIO N · 03 / 07»</td></tr>
-    <tr><td>Título</td><td>60 px · 650 · −1.2; 3–6 palabras; regla de 56 × 4 px debajo</td></tr>
-    <tr><td>Etiqueta de edificio</td><td>21 px · 600 en pastilla blanca, guía vertical al techo</td></tr>
-    <tr><td>Ficha</td><td>tarjeta blanca 532 × 560, borde 2.4 px tinta, radio 18; treemap con pastillas blancas</td></tr>
-    <tr><td>Cámara</td><td>axonométrica, azimut −28°, elevación 38°, alturas × 1.6 (para que los pisos se lean)</td></tr>
-    <tr><td>Movimiento</td><td>96 BPM: compás 2.5 s. Curvas suaves (in-out), sin rebotes; sale lo anterior en los tiempos 1–2, entra lo nuevo en el 3</td></tr>
+    <tr><td>Familia</td><td>Inter (local)</td></tr>
+    <tr><td>Sobretítulo</td><td>17 px · 600 · mayúsculas +1.8 · --ink-secondary #6E6E73</td></tr>
+    <tr><td>Título</td><td>46 px · 600 · −0.9 · --ink #1D1D1F; 3–6 palabras</td></tr>
+    <tr><td>Pasos</td><td>control segmentado: --fill #E8E8ED, radio 10; pastilla blanca con sombra que se desliza al paso actual</td></tr>
+    <tr><td>Tarjeta Stats</td><td>blanca, radio 18, borde 1 px rgba(0,0,0,.07), sombra 0 10 36 rgba(0,0,0,.07); rótulo «ÁREA POR …» 15 px +1.5; KPI 46 px con unidad 22 px gris; treemap con pastillas blancas al 82 %; tabla punto · nombre · m² · % (es la leyenda); total</td></tr>
+    <tr><td>Etiqueta de edificio</td><td>19 px · 600 con halo blanco, punto en el techo y guía gris de 1.2 px</td></tr>
+    <tr><td>Escenario / HUB</td><td>botón negro radio 8–14 con texto blanco (como «Conjunto» en la app)</td></tr>
+    <tr><td>Cámara</td><td>axonométrica, azimut −28°, elevación 38°, alturas × 1.6</td></tr>
+    <tr><td>Movimiento</td><td>96 BPM (compás 2.5 s); curvas in-out sin rebote; sale lo anterior en los tiempos 1–2, entra lo nuevo en el 3</td></tr>
   </table>
 </main>
 </body>
