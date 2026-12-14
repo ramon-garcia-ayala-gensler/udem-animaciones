@@ -66,3 +66,11 @@ zip) + repo público.
 - 2026-12-14 · Usuario: «unifica los nombres como en el guion» → `ESCENARIO.nombres` renombra en todo el video
   (fichas, tabla, leyenda): Social → «Socialización». «Trabajo individual» se queda en todo el video (nombre del paso 5
   y del dashboard; el guion dice «oficinas» en 6–7). Se quitó el renombre por ficha (TI→Oficinas).
+- 2026-12-14 · Revisión de transiciones (scripts/transiciones.mjs, 1875 cuadros a 30 fps): se corrigieron saltos
+  del resaltado en la ficha, reacomodo del treemap (ahora viaja entre mosaico de salida y de llegada), filas que
+  saltaban, unidad m²→% y negritas del paso. Resultado: 0 picos. Borrador 720p30 exportado con WebCodecs
+  (out/video/escenario-1_720p30_borrador.mp4, 22 MB).
+- 2026-12-14 · Paquete para el equipo: out/UDEM-Animaciones-kit.zip (LEEME.md con catálogo y edificios,
+  INSTRUCCIONES-CLAUDE.md para Proyecto de claude.ai, plantillas escenario-2/3, clic → coordenadas en el reproductor,
+  borrador de referencia). Probado descomprimido: los 3 escenarios cargan sin errores.
+  **Siguiente:** confirmar con el usuario si se publica el repo público en GitHub (lleva geometría y datos del cliente).

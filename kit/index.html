@@ -158,6 +158,16 @@
     } catch (e) { falla(e) }
   }
 
+  // Clic en el dibujo → coordenadas del piso en metros (para ubicar lotes, perímetros y edificios nuevos)
+  lienzo.addEventListener('click', (ev) => {
+    const r = lienzo.getBoundingClientRect()
+    const X = ((ev.clientX - r.left) / r.width) * lienzo.width, Y = ((ev.clientY - r.top) / r.height) * lienzo.height
+    const c = A.estado(t).cam, ang = (c.az * Math.PI) / 180, e = (c.el * Math.PI) / 180
+    const u = (X - lienzo.width / 2) / c.zoom, v = -(Y - lienzo.height / 2) / (c.zoom * Math.sin(e))
+    const x = c.cx + u * Math.cos(ang) + v * Math.sin(ang), y = c.cy - u * Math.sin(ang) + v * Math.cos(ang)
+    aviso.textContent = `Piso en x ${x.toFixed(0)}, y ${y.toFixed(0)} m  →  [${x.toFixed(0)}, ${y.toFixed(0)}]`
+  })
+
   // para automatizar (render de cuadros desde fuera)
   window.renderAt = (s) => { t = s; A.dibujar(ctx, t); return true }
   window.ANIM = A
