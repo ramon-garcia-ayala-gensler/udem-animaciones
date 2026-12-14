@@ -56,3 +56,5 @@ zip) + repo público.
   pintor (sin líneas ocultas), vidrio para los coloreados, divisiones blancas, guías cortas, contexto tenue.
 - 2026-12-14 · Usuario: «más limpio, usa el estilo de la app» → interfaz con tokens del dashboard (tarjeta Stats,
   control segmentado de pasos, etiquetas con halo sin pastilla, botón negro para HUB/Escenario), líneas más finas.
+- 2026-12-14 · Usuario: «sin líneas gruesas, edificios ghosted» → cascarones fantasma (muros blancos al 30 %, línea
+  1.1 px #8E8E93; apagados 55 % y #D1D1D6), espacios siempre visibles; perímetro 2.4 px, flechas 2 px.

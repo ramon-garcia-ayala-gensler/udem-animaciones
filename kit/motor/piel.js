@@ -14,12 +14,12 @@ window.PIEL = {
 
   // grosores en px a 1080p (se escalan con el lienzo)
   linea: {
-    envolvente: 2.4, // contorno de cada edificio: la «línea gruesa» del dibujo
+    envolvente: 1.1, // contorno de cada edificio: la «línea gruesa» del dibujo
     espacio: 1.1, // divisiones entre espacios
-    apagado: 1.2, // contorno de edificios apagados
+    apagado: 1, // contorno de edificios apagados
     contexto: 0.9, // calles, banquetas, predio
-    perimetro: 3.5, // triángulo / HUB
-    flecha: 2.6,
+    perimetro: 2.4, // triángulo / HUB
+    flecha: 2,
   },
 
   contexto: {
@@ -51,6 +51,8 @@ window.PIEL = {
     'Por validar': '#C7C7CC',
     Honorarios: '#B04FCB',
   },
+  // Edificios fantasma: muros translúcidos con línea fina gris; los espacios se ven adentro
+  fantasma: { linea: '#8E8E93', lineaApagado: '#D1D1D6', velo: 0.3, veloApagado: 0.55 },
   acento: '#1D1D1F', // perímetro, nodos y flechas del HUB (tinta: el color se reserva para datos)
   lote: '#1D1D1F',
 

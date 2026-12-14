@@ -637,7 +637,7 @@
     hub(S, a, p, t, M) {
       S.hub = { eds: a.eds, p, etiqueta: a.etiqueta || 'HUB', t0: a.t0, d: a.d }
       const q = inOut(clamp((t - a.t0 - 8 * M.T.tiempo) / (1.5 * M.T.tiempo)))
-      for (const pr of S.perims) pr.grosor = lerp(P.linea.perimetro, P.linea.perimetro * 1.7, q)
+      for (const pr of S.perims) pr.grosor = lerp(P.linea.perimetro, P.linea.perimetro * 1.3, q)
     },
     leyenda(S, a, p) {
       if (a.ocultar && S.leyenda) S.leyenda.alfa *= 1 - inOut(p)
@@ -713,16 +713,15 @@
 
     if (b.contexto) {
       // volumen de contexto: caja blanca de línea gris
-      solido(ctx, b, 0, b.z1 * sube, pr, S.cam, P.tinta3, P.linea.apagado, 1)
+      solido(ctx, b, 0, b.z1 * sube, pr, S.cam, P.fantasma.lineaApagado, P.linea.apagado, 1, P.fantasma.veloApagado)
       return
     }
     // vidrio: 0 = sólido blanco (sin datos o apagado), 1 = se ven los espacios con su color
-    const vidrio = b.caja ? on * S.color[b.i] : 1
     // espacios por nivel, de abajo hacia arriba y de atrás hacia adelante
     const esp = b.esp.map((i) => G.espacios[i])
     esp.sort((x, y) => x.z - y.z || pr(y.cx, y.cy)[2] - pr(x.cx, x.cy)[2])
     const r = (S.cam.az * Math.PI) / 180, ca = Math.cos(r), sa = Math.sin(r)
-    for (const s of vidrio > 0.01 ? esp : []) {
+    for (const s of esp) {
       const k = s.rango ?? 0
       const f = clamp(sube * nN - k) // este nivel crece de 0 a 1
       if (f <= 0) continue
@@ -761,14 +760,13 @@
       }
       ctx.stroke()
     }
-    // la línea gruesa: la envolvente del edificio
+    // la envolvente: cascarón fantasma (muros translúcidos, línea fina), como el 3D del dashboard
     const zTop = b.z0 + (b.z1 - b.z0) * clamp(sube)
-    const col = rgb(mixc(gris, tinta, on))
+    const col = rgb(mixc(hex(P.fantasma.lineaApagado), hex(P.fantasma.linea), on))
     const ancho = lerp(P.linea.apagado, P.linea.envolvente, on)
     if (b.caja) {
-      if (vidrio < 0.99) solido(ctx, b, b.z0, zTop, pr, S.cam, col, ancho, 1 - vidrio)
       // vidrio: los muros velan un poco los espacios de atrás y tapan sus propias líneas ocultas
-      if (vidrio > 0.01) solido(ctx, b, b.z0, zTop, pr, S.cam, col, ancho, vidrio, 0.38)
+      solido(ctx, b, b.z0, zTop, pr, S.cam, col, ancho, 1, lerp(P.fantasma.veloApagado, P.fantasma.velo, on))
     } else {
       ctx.strokeStyle = col
       ctx.lineWidth = ancho
@@ -1181,7 +1179,7 @@
     const hTree = u.treemap, hFila = u.fila
     const total0 = F.items.reduce((t, i) => t + i.v, 0)
     // filas visibles (fraccionarias mientras una cifra crece o se apaga): la tarjeta se ajusta suave
-    const nFilas = Math.min(filas, F.items.reduce((t, i) => t + clamp(i.v / Math.max(1, total0 * 0.004)), 0))
+    const nFilas = Math.min(filas, F.items.reduce((t, i) => t + clamp(i.v / Math.max(1, total0 * 0.0004)), 0))
     const H = 150 + hTree + 40 + nFilas * hFila + 66
     ctx.save()
     ctx.globalAlpha = alfa
@@ -1249,7 +1247,7 @@
       const tenue = tenueDe(it.k)
       const fy = yy + k * hFila + hFila / 2 + 6
       ctx.save()
-      ctx.globalAlpha = alfa * clamp(it.v / Math.max(1, total * 0.004)) * (1 - tenue * 0.65)
+      ctx.globalAlpha = alfa * clamp(it.v / Math.max(1, total * 0.0004)) * (1 - tenue * 0.65)
       ctx.fillStyle = it.color
       ctx.beginPath()
       ctx.arc(x + pad + 6, fy - 6, 6, 0, Math.PI * 2)
