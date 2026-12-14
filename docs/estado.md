@@ -58,3 +58,8 @@ zip) + repo público.
   control segmentado de pasos, etiquetas con halo sin pastilla, botón negro para HUB/Escenario), líneas más finas.
 - 2026-12-14 · Usuario: «sin líneas gruesas, edificios ghosted» → cascarones fantasma (muros blancos al 30 %, línea
   1.1 px #8E8E93; apagados 55 % y #D1D1D6), espacios siempre visibles; perímetro 2.4 px, flechas 2 px.
+- 2026-12-14 · Usuario: «mejora overall el diseño» → auditoría con hoja de contacto (16 cuadros). Cambios:
+  encuadre con aire (el triángulo ya no toca orillas); viñeta radial que apaga el contexto hacia las orillas;
+  sombra de contacto bajo cada volumen; triángulo con velo 3 % y vértices chicos; HUB rediseñado: nodos sobre los
+  techos, aristas rectas finas de doble punta entre todas las parejas, pulsos que viajan por ellas, y la pastilla
+  HUB rotula la zona en espacio libre (ya no tapa nombres).

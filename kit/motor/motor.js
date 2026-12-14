@@ -390,7 +390,7 @@
       x0 = Math.min(x0, u), x1 = Math.max(x1, u), y0 = Math.min(y0, v), y1 = Math.max(y1, v)
     }
     // zona disponible (la ficha vive a la derecha)
-    const caja = zona === 'centro' ? [P.margen, 210, W - P.margen, H - 90] : [40, 210, P.ui.ficha.x - 40, H - 70]
+    const caja = zona === 'centro' ? [150, 236, W - 150, H - 96] : [110, 236, P.ui.ficha.x - 80, H - 90]
     const zoom = Math.min((caja[2] - caja[0]) / (x1 - x0), (caja[3] - caja[1]) / (y1 - y0)) * zoomExtra
     // centro en coordenadas de mundo: se busca el punto del mundo que cae en el centro de la caja
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 // en pantalla con zoom 1 y origen 0
@@ -678,6 +678,23 @@
       ctx.restore()
     }
 
+    // viñeta: el plano de contexto se apaga hacia las orillas (el foco es el campus encendido)
+    {
+      let fx = 0, fy = 0, n = 0
+      for (const b of G.edificios) {
+        if (b.contexto || S.sube[b.i] <= 0 || S.on[b.i] < 0.5) continue
+        const [x, y] = pr(b.cx, b.cy)
+        fx += x, fy += y, n++
+      }
+      if (!n) (fx = W / 2), (fy = H / 2), (n = 1)
+      fx /= n, fy /= n
+      const g = ctx.createRadialGradient(fx, fy, H * 0.32, fx, fy, H * 1.05)
+      g.addColorStop(0, 'rgba(255,255,255,0)')
+      g.addColorStop(1, 'rgba(255,255,255,0.94)')
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, W, H)
+    }
+
     // 2) lotes y perímetros en el piso (los edificios los tapan)
     for (const l of S.lotes) dibujarLote(ctx, l, pr)
     for (const p of S.perims) dibujarPerimetro(ctx, p, pr, false)
@@ -707,9 +724,17 @@
     const nN = Math.max(1, b.niveles)
     const tinta = hex(P.tinta), gris = hex(P.tinta3)
     // huella en el piso
-    ctx.fillStyle = rgb(mixc(BLANCO, hex(P.huella), (0.5 + 0.5 * on) * clamp(sube * 3)))
+    ctx.save()
+    if (b.caja || b.contexto) {
+      ctx.shadowColor = `rgba(0,0,0,${(0.05 + 0.07 * on) * clamp(sube * 2)})`
+      ctx.shadowBlur = 22
+      ctx.shadowOffsetX = 6
+      ctx.shadowOffsetY = 8
+    }
+    ctx.fillStyle = rgb(mixc(BLANCO, hex(b.caja || b.contexto ? P.huella : '#F7F7F5'), (0.5 + 0.5 * on) * clamp(sube * 3)))
     poli(ctx, b.pts, (x, y) => pr(x, y, b.contexto ? 0 : b.z0))
     ctx.fill()
+    ctx.restore()
 
     if (b.contexto) {
       // volumen de contexto: caja blanca de línea gris
@@ -919,6 +944,15 @@
     for (let i = 0; i < p.pts.length; i += 2) xy.push(pr(p.pts[i], p.pts[i + 1]))
     ctx.save()
     if (!encima) {
+      // la zona se tiñe apenas cuando el trazo cierra
+      const relleno = clamp(p.p * 4 - 3)
+      if (relleno > 0) {
+        ctx.fillStyle = `rgba(29,29,31,${0.03 * relleno})`
+        ctx.beginPath()
+        xy.forEach((v, i) => (i ? ctx.lineTo(v[0], v[1]) : ctx.moveTo(v[0], v[1])))
+        ctx.closePath()
+        ctx.fill()
+      }
       ctx.strokeStyle = P.acento
       ctx.lineWidth = p.grosor
       trazoParcial(ctx, xy, p.p)
@@ -929,9 +963,9 @@
         if (q <= 0) return
         ctx.fillStyle = '#FFFFFF'
         ctx.beginPath()
-        ctx.arc(v[0], v[1], 7 * q, 0, Math.PI * 2)
+        ctx.arc(v[0], v[1], 5.5 * q, 0, Math.PI * 2)
         ctx.fill()
-        ctx.lineWidth = 3
+        ctx.lineWidth = 2
         ctx.stroke()
       })
     } else {
@@ -989,12 +1023,12 @@
   }
 
   function dibujarEtiqueta(ctx, e, S) {
-    const { b, x, y, a, nodo } = e
+    const { b, x, y, a } = e
     const on = S.on[b.i]
     const T = { ...P.texto.edificio, color: on > 0.5 ? P.tinta : P.tinta2 }
     ctx.save()
     ctx.globalAlpha = a
-    const conNodo = nodo > 0.01
+    const conNodo = false // el nodo del HUB vive en el techo (dibujarHub); la etiqueta no cambia
     ctx.strokeStyle = P.tinta3
     ctx.lineWidth = 1.2
     ctx.beginPath()
@@ -1007,101 +1041,114 @@
     ctx.arc(x, y - 3, 3, 0, Math.PI * 2)
     ctx.fill()
     const yy = e.yy + 12 * (1 - a)
-    // con nodo, el nombre sube sobre el nodo (las flechas llegan por los lados sin tocar el texto)
-    const px = lerp(x + e.dx, x, out(nodo))
-    texto(ctx, b.nombre, px, yy + 7 - 30 * out(nodo), { ...T, alin: 'center', halo: 7 })
-    if (conNodo) {
-      ctx.fillStyle = '#FFFFFF'
-      ctx.strokeStyle = P.tinta
-      ctx.lineWidth = 3
-      ctx.beginPath()
-      ctx.arc(x, yy, 13 * nodo, 0, Math.PI * 2)
-      ctx.fill()
-      ctx.stroke()
-      ctx.fillStyle = P.tinta
-      ctx.beginPath()
-      ctx.arc(x, yy, 5 * nodo, 0, Math.PI * 2)
-      ctx.fill()
-    }
+    texto(ctx, b.nombre, x + e.dx, yy + 7, { ...T, alin: 'center', halo: 7 })
     ctx.restore()
   }
 
-  // Flechas del HUB entre todos los nodos (todas las parejas), una tras otra; luego la etiqueta HUB
+  // HUB: cada edificio es un nodo sobre su techo; todas las parejas se unen con una arista recta de doble punta.
+  // Las aristas se trazan una tras otra, luego viajan pulsos por ellas (la conexión «se usa») y al final la
+  // etiqueta HUB se asienta en el centro del grupo.
   function dibujarHub(ctx, M, S, pr, etq) {
     const h = S.hub, bt = M.T.tiempo
     const tt = S.t - h.t0
-    const nodos = h.eds.map((b) => etq.find((e) => e.b.i === b.i)).filter(Boolean).map((e) => [e.x, e.yy])
+    const nodos = h.eds
+      .map((b, k) => {
+        const [x, y] = pr(b.cx, b.cy, b.z1 * clamp(S.sube[b.i]))
+        return { x, y: y - 3, q: out(clamp((tt - 2 * bt - k * 0.25 * bt) / bt)) }
+      })
     let gx = 0, gy = 0
-    for (const [x, y] of nodos) (gx += x), (gy += y)
+    for (const n of nodos) (gx += n.x), (gy += n.y)
     gx /= nodos.length || 1
     gy /= nodos.length || 1
     const pares = []
     for (let i = 0; i < nodos.length; i++) for (let j = i + 1; j < nodos.length; j++) pares.push([nodos[i], nodos[j]])
-    const ini = 4 * bt, ventana = 5.5 * bt
+    const ini = 4 * bt, ventana = 4 * bt
+    const R0 = 15
+    ctx.save()
     pares.forEach(([A, B], k) => {
-      const q = inOut(clamp((tt - ini - (k / pares.length) * ventana) / (1.6 * bt)))
-      if (q > 0) flechaCurva(ctx, A, B, q, [gx, gy])
+      const q = inOut(clamp((tt - ini - (k / pares.length) * ventana) / (1.2 * bt)))
+      if (q <= 0) return
+      const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1
+      const ux = dx / L, uy = dy / L
+      const a = [A.x + ux * R0, A.y + uy * R0], b = [B.x - ux * R0, B.y - uy * R0]
+      const e = [lerp(a[0], b[0], q), lerp(a[1], b[1], q)]
+      ctx.strokeStyle = 'rgba(29,29,31,0.62)'
+      ctx.lineWidth = P.linea.flecha
+      ctx.beginPath()
+      ctx.moveTo(a[0], a[1])
+      ctx.lineTo(e[0], e[1])
+      ctx.stroke()
+      ctx.fillStyle = P.tinta
+      if (q > 0.15) punta(ctx, e[0], e[1], ux, uy)
+      if (q > 0.98) punta(ctx, a[0], a[1], -ux, -uy)
+      // pulso: un punto que recorre la arista ida y vuelta, desfasado por arista
+      const fase = (tt - ini - ventana - 1.2 * bt) / (4 * bt) + k * 0.37
+      if (q >= 1 && fase > -0.37 + k * 0.37) {
+        const u = fase % 2 < 1 ? fase % 1 : 1 - (fase % 1)
+        const px = lerp(a[0], b[0], 0.08 + 0.84 * inOut(u)), py = lerp(a[1], b[1], 0.08 + 0.84 * inOut(u))
+        ctx.fillStyle = '#FFFFFF'
+        ctx.beginPath()
+        ctx.arc(px, py, 6.5, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = P.tinta
+        ctx.beginPath()
+        ctx.arc(px, py, 4, 0, Math.PI * 2)
+        ctx.fill()
+      }
     })
-    const per = S.perims[0]
-    if (!per) return
+    // nodos sobre los techos
+    for (const n of nodos) {
+      if (n.q <= 0) continue
+      ctx.fillStyle = '#FFFFFF'
+      ctx.strokeStyle = P.tinta
+      ctx.lineWidth = 2.5
+      ctx.beginPath()
+      ctx.arc(n.x, n.y, 11 * n.q, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+      ctx.fillStyle = P.tinta
+      ctx.beginPath()
+      ctx.arc(n.x, n.y, 4.5 * n.q, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.restore()
+    // etiqueta HUB: rotula la zona, en el espacio libre entre el centro del perímetro y su vértice más bajo
     const q = out(clamp((tt - 8 * bt) / (1.5 * bt)))
     if (q <= 0) return
-    let cx = 0, cy = 0
-    const n = per.pts.length / 2
-    for (let i = 0; i < per.pts.length; i += 2) (cx += per.pts[i]), (cy += per.pts[i + 1])
-    const [x, y] = pr(cx / n, cy / n, 0)
+    const per = S.perims[0]
+    if (per) {
+      const xy = []
+      for (let i = 0; i < per.pts.length; i += 2) xy.push(pr(per.pts[i], per.pts[i + 1]))
+      const cx = xy.reduce((t, v) => t + v[0], 0) / xy.length, cy = xy.reduce((t, v) => t + v[1], 0) / xy.length
+      const bajo = xy.reduce((m, v) => (v[1] > m[1] ? v : m), xy[0])
+      gx = lerp(cx, bajo[0], 0.42)
+      gy = lerp(cy, bajo[1], 0.42)
+    }
     ctx.save()
     ctx.globalAlpha = q
-    const Th = { tam: 34, peso: 700, color: '#FFFFFF', alin: 'center', tracking: 3 }
-    const w = medir(ctx, h.etiqueta, Th) + 56, hh = 62
-    const yy = y + 16 * (1 - q)
-    ctx.shadowColor = 'rgba(0,0,0,0.18)'
-    ctx.shadowBlur = 18
+    const Th = { tam: 30, peso: 700, color: '#FFFFFF', alin: 'center', tracking: 3 }
+    const w = medir(ctx, h.etiqueta, Th) + 48, hh = 54
+    const yy = gy + 12 * (1 - q)
+    ctx.shadowColor = 'rgba(0,0,0,0.16)'
+    ctx.shadowBlur = 20
     ctx.shadowOffsetY = 6
     ctx.fillStyle = P.tinta
-    redondo(ctx, x - w / 2, yy - hh / 2, w, hh, 14)
+    redondo(ctx, gx - w / 2, yy - hh / 2, w, hh, 12)
     ctx.fill()
     ctx.shadowColor = 'transparent'
-    texto(ctx, h.etiqueta, x, yy + 12, Th)
+    texto(ctx, h.etiqueta, gx, yy + 11, Th)
     ctx.restore()
   }
 
-  // Flecha curva de doble punta; se curva hacia afuera del centro del grupo para que no se crucen en el medio
-  function flechaCurva(ctx, A, B, q, centro) {
-    const [x0, y0] = A, [x1, y1] = B
-    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2
-    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1
-    let nx = -dy / L, ny = dx / L
-    if ((mx - centro[0]) * nx + (my - centro[1]) * ny < 0) (nx = -nx), (ny = -ny)
-    const cx = mx + nx * L * 0.14, cy = my + ny * L * 0.14
-    // recortar los extremos para no tapar los nodos
-    const pt = (u) => [(1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1, (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1]
-    const u0 = 22 / L, u1 = 1 - 22 / L
-    const N = 40
-    ctx.save()
-    ctx.strokeStyle = P.acento
-    ctx.lineWidth = P.linea.flecha * 0.8
+  function punta(ctx, x, y, ux, uy) {
+    const l = 11, a = 0.42
+    const c = Math.cos(a), s = Math.sin(a)
     ctx.beginPath()
-    for (let i = 0; i <= N; i++) {
-      const u = u0 + (u1 - u0) * (i / N) * q
-      const [x, y] = pt(u)
-      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)
-    }
-    ctx.stroke()
-    const punta = (u, du) => {
-      const [x, y] = pt(u), [xa, ya] = pt(u - du)
-      const ang = Math.atan2(y - ya, x - xa)
-      ctx.beginPath()
-      ctx.moveTo(x, y)
-      ctx.lineTo(x - 15 * Math.cos(ang - 0.45), y - 15 * Math.sin(ang - 0.45))
-      ctx.lineTo(x - 15 * Math.cos(ang + 0.45), y - 15 * Math.sin(ang + 0.45))
-      ctx.closePath()
-      ctx.fillStyle = P.acento
-      ctx.fill()
-    }
-    if (q > 0.2) punta(u0 + (u1 - u0) * q, 0.02)
-    if (q > 0.98) punta(u0, -0.02)
-    ctx.restore()
+    ctx.moveTo(x, y)
+    ctx.lineTo(x - l * (ux * c - uy * s), y - l * (uy * c + ux * s))
+    ctx.lineTo(x - l * (ux * c + uy * s), y - l * (uy * c - ux * s))
+    ctx.closePath()
+    ctx.fill()
   }
 
   // ───────────────────────── interfaz (estilo del UDEM-Scenario-Dashboard) ─────────────────────────
