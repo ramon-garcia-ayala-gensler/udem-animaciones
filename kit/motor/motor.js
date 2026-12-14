@@ -544,6 +544,21 @@
     return inOut(clamp(((t - a.t0) / (a.d || 1e-6) - ini) / w))
   }
 
+  // Orden de las celdas de una ficha: lo que ya estaba en la ficha anterior conserva su lugar y lo nuevo entra al
+  // final (en el orden del escenario). Así el treemap no reacomoda sus celdas de golpe al cambiar de datos.
+  function ordenFicha(a, conPrev) {
+    const propio = (x) => {
+      if (x._orden) return x._orden
+      const base = x.prev ? propio(x.prev) : []
+      const llaves = new Set(x.items.map((i) => i.k))
+      x._orden = [...base.filter((k) => llaves.has(k)), ...x.items.map((i) => i.k).filter((k) => !base.includes(k))]
+      return x._orden
+    }
+    if (!conPrev || !a.prev) return propio(a)
+    const base = propio(a.prev)
+    return [...base, ...propio(a).filter((k) => !base.includes(k))]
+  }
+
   const APLICAR = {
     titulo(S, a, p, t, M) {
       const entra = out(clamp((t - a.t0) / (1.5 * M.T.tiempo)))
@@ -595,7 +610,9 @@
         const dentro = !a.set || a.set.has(cats[s.i])
         S.dim[s.i] = lerp(S.dim[s.i], dentro ? 0 : 1, q)
       }
-      S.resalte = { set: a.set, q: a.set ? q : 1 - q, prev: S.resalte }
+      const antes = S.resalte ? S.resalte.tenue : () => 0
+      const meta = (k) => (a.set && !a.set.has(k) ? 1 : 0)
+      S.resalte = { set: a.set, q: a.set ? q : 1 - q, tenue: (k) => lerp(antes(k), meta(k), q) }
     },
     mix(S, a, p, t, M) {
       for (const [i, c, r] of a.cambios) {
@@ -612,15 +629,14 @@
         const n = actual.get(k), o = prev?.get(k)
         return { k, label: (a.etiquetas && a.etiquetas[k]) || nombreDe(M, k), color: (n || o).color, v: lerp(o ? o.v : 0, n ? n.v : 0, q) }
       })
-      items.sort((x, y) => {
-        const ix = a.items.findIndex((z) => z.k === x.k), iy = a.items.findIndex((z) => z.k === y.k)
-        return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy)
-      })
+      const orden = ordenFicha(a, true)
+      items.sort((x, y) => orden.indexOf(x.k) - orden.indexOf(y.k))
+      const m2 = (u) => (u === 'pct' ? 0 : 1)
       const entra = a.prev ? 1 : out(clamp((t - a.t0) / (2 * M.T.tiempo)))
       const sale = a.salida != null && t >= a.salida ? inOut(clamp((t - a.salida) / (2 * M.T.tiempo))) : 0
       const tit = a.prev && q < 0.5 ? { titulo: a.prev.titulo, sub: a.prev.sub, pastilla: a.prev.pastilla, kpi: a.prev.kpi } : a
       const cambio = a.prev && a.prev.titulo !== a.titulo ? Math.abs(q - 0.5) * 2 : 1
-      S.ficha = { titulo: tit.titulo, sub: tit.sub, pastilla: tit.pastilla, kpi: tit.kpi, unidad: a.unidad || 'm2', items, entra, sale, cambio }
+      S.ficha = { titulo: tit.titulo, sub: tit.sub, pastilla: tit.pastilla, kpi: tit.kpi, unidad: (a.prev && q < 0.5 ? a.prev.unidad : a.unidad) || 'm2', m2: a.prev ? lerp(m2(a.prev.unidad), m2(a.unidad), q) : m2(a.unidad), items, entra, sale, cambio }
     },
     fichaSale() {},
     perimetro(S, a, p, t, M) {
@@ -1208,7 +1224,7 @@
         ctx.restore()
       }
       pasos.forEach((p, i) => {
-        const activo = i === iB && n > 0
+        const activo = n > 0 && (n === 1 || inOut(ent) >= 0.5 ? i === iB : i === iA)
         texto(ctx, p, xs[i] + anchos[i] / 2, y0 + h / 2 + 6, { ...(activo ? Ta : T), alin: 'center' })
       })
     }
@@ -1262,7 +1278,7 @@
     const caja = [x + pad - 4, y + 150, W - 2 * pad + 8, hTree]
     const celdas = squarify(F.items.filter((i) => i.v > 0.5), caja)
     const res = S.resalte
-    const tenueDe = (k) => (res && res.set ? (res.set.has(k) ? 0 : res.q) : 0)
+    const tenueDe = (k) => (res ? res.tenue(k) : 0)
     for (const c of celdas) {
       const it = c.item, tenue = tenueDe(it.k)
       ctx.fillStyle = rgb(mixc(hex(it.color), BLANCO, tenue * 0.8))
@@ -1289,7 +1305,10 @@
     // tabla (es también la leyenda): punto · nombre · m² · %
     let yy = y + 150 + hTree + 28
     const xNum = x + W - pad - 92, xPct = x + W - pad
-    texto(ctx, F.unidad === 'pct' ? '' : 'M²', xNum, yy, { ...P.texto.rotuloChico, alin: 'right' })
+    ctx.save()
+    ctx.globalAlpha *= F.m2
+    texto(ctx, 'M²', xNum, yy, { ...P.texto.rotuloChico, alin: 'right' })
+    ctx.restore()
     texto(ctx, '% ÁREA', xPct, yy, { ...P.texto.rotuloChico, alin: 'right' })
     yy += 12
     const visibles = F.items.filter((i) => i.v > 0.5).slice(0, filas)
@@ -1305,7 +1324,11 @@
       const fuerte = res && res.set && res.set.has(it.k) && res.q > 0.5
       const Tf = { ...P.texto.fila, peso: fuerte ? 650 : P.texto.fila.peso }
       texto(ctx, it.label, x + pad + 22, fy, Tf)
-      if (F.unidad !== 'pct') texto(ctx, fmt.format(it.v), xNum, fy, { ...Tf, alin: 'right' })
+      if (F.m2 > 0.01) {
+        ctx.globalAlpha *= F.m2
+        texto(ctx, fmt.format(it.v), xNum, fy, { ...Tf, alin: 'right' })
+        ctx.globalAlpha /= F.m2
+      }
       const pct = total ? (100 * it.v) / total : 0
       texto(ctx, `${pct < 10 && pct > 0 && Math.abs(pct - Math.round(pct)) > 0.05 ? pct.toFixed(1) : fmt.format(pct)} %`, xPct, fy, { ...Tf, alin: 'right' })
       ctx.restore()
@@ -1316,7 +1339,12 @@
     ctx.fillRect(x + pad, ty, W - 2 * pad, 1.5)
     const Tt = { ...P.texto.fila, peso: 650 }
     texto(ctx, 'Total', x + pad, ty + 32, Tt)
-    if (F.unidad !== 'pct') texto(ctx, fmt.format(total), xNum, ty + 32, { ...Tt, alin: 'right' })
+    if (F.m2 > 0.01) {
+      ctx.save()
+      ctx.globalAlpha *= F.m2
+      texto(ctx, fmt.format(total), xNum, ty + 32, { ...Tt, alin: 'right' })
+      ctx.restore()
+    }
     texto(ctx, '100 %', xPct, ty + 32, { ...Tt, alin: 'right' })
     ctx.restore()
   }

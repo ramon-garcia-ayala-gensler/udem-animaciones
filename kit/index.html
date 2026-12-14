@@ -113,19 +113,31 @@
   }
 
   // Exporta MP4 (H.264) cuadro por cuadro con WebCodecs: el video sale idéntico cada vez, sin importar la máquina
-  async function exportar(fps) {
+  // opciones: { ancho, alto, bitrate } — por defecto 1920×1080; borrador: { ancho: 1280, alto: 720, bitrate: 4e6 }
+  async function exportar(fps, op = {}) {
     if (!('VideoEncoder' in window)) throw new Error('Este navegador no tiene WebCodecs. Usa Chrome o Edge.')
     const { Muxer, ArrayBufferTarget } = Mp4Muxer
-    const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: 1920, height: 1080, frameRate: fps }, fastStart: 'in-memory' })
+    const ancho = op.ancho || 1920, alto = op.alto || 1080
+    const bitrate = op.bitrate || (fps > 30 ? 16e6 : 12e6)
+    let fuente = lienzo, chico = null
+    if (ancho !== lienzo.width) {
+      fuente = document.createElement('canvas')
+      fuente.width = ancho
+      fuente.height = alto
+      chico = fuente.getContext('2d')
+      chico.imageSmoothingQuality = 'high'
+    }
+    const muxer = new Muxer({ target: new ArrayBufferTarget(), video: { codec: 'avc', width: ancho, height: alto, frameRate: fps }, fastStart: 'in-memory' })
     let error = null
     const enc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => (error = e) })
-    enc.configure({ codec: 'avc1.640032', width: 1920, height: 1080, bitrate: fps > 30 ? 16e6 : 12e6, framerate: fps })
+    enc.configure({ codec: ancho > 1280 ? 'avc1.640032' : 'avc1.64001f', width: ancho, height: alto, bitrate, framerate: fps })
     const N = Math.round(D * fps)
     for (let f = 0; f < N; f++) {
       if (error) throw error
       t = f / fps
       A.dibujar(ctx, t)
-      const fr = new VideoFrame(lienzo, { timestamp: Math.round((f * 1e6) / fps), duration: Math.round(1e6 / fps) })
+      if (chico) chico.drawImage(lienzo, 0, 0, ancho, alto)
+      const fr = new VideoFrame(fuente, { timestamp: Math.round((f * 1e6) / fps), duration: Math.round(1e6 / fps) })
       enc.encode(fr, { keyFrame: f % (fps * 2) === 0 })
       fr.close()
       if (enc.encodeQueueSize > 8) await new Promise((r) => setTimeout(r, 0))
