@@ -627,7 +627,7 @@
       const actual = new Map(a.items.map((x) => [x.k, x]))
       const items = [...keys].map((k) => {
         const n = actual.get(k), o = prev?.get(k)
-        return { k, label: (a.etiquetas && a.etiquetas[k]) || nombreDe(M, k), color: (n || o).color, v: lerp(o ? o.v : 0, n ? n.v : 0, q) }
+        return { k, label: (a.etiquetas && a.etiquetas[k]) || nombreDe(M, k), color: (n || o).color, v: lerp(o ? o.v : 0, n ? n.v : 0, q), vo: a.prev ? (o ? o.v : 0) : n.v, vn: n ? n.v : 0, w: !a.prev ? 1 : o && n ? 1 : o ? 1 - q : q }
       })
       const orden = ordenFicha(a, true)
       items.sort((x, y) => orden.indexOf(x.k) - orden.indexOf(y.k))
@@ -636,7 +636,7 @@
       const sale = a.salida != null && t >= a.salida ? inOut(clamp((t - a.salida) / (2 * M.T.tiempo))) : 0
       const tit = a.prev && q < 0.5 ? { titulo: a.prev.titulo, sub: a.prev.sub, pastilla: a.prev.pastilla, kpi: a.prev.kpi } : a
       const cambio = a.prev && a.prev.titulo !== a.titulo ? Math.abs(q - 0.5) * 2 : 1
-      S.ficha = { titulo: tit.titulo, sub: tit.sub, pastilla: tit.pastilla, kpi: tit.kpi, unidad: (a.prev && q < 0.5 ? a.prev.unidad : a.unidad) || 'm2', m2: a.prev ? lerp(m2(a.prev.unidad), m2(a.unidad), q) : m2(a.unidad), items, entra, sale, cambio }
+      S.ficha = { titulo: tit.titulo, sub: tit.sub, pastilla: tit.pastilla, kpi: tit.kpi, unidad: (a.prev && q < 0.5 ? a.prev.unidad : a.unidad) || 'm2', m2: a.prev ? lerp(m2(a.prev.unidad), m2(a.unidad), q) : m2(a.unidad), q: a.prev ? q : 1, items, entra, sale, cambio }
     },
     fichaSale() {},
     perimetro(S, a, p, t, M) {
@@ -1245,7 +1245,9 @@
     const hTree = u.treemap, hFila = u.fila
     const total0 = F.items.reduce((t, i) => t + i.v, 0)
     // filas visibles (fraccionarias mientras una cifra crece o se apaga): la tarjeta se ajusta suave
-    const nFilas = Math.min(filas, F.items.reduce((t, i) => t + clamp(i.v / Math.max(1, total0 * 0.0004)), 0))
+    // cada fila pesa según su presencia (la que sale se encoge, la que entra crece): la tabla y la tarjeta se ajustan suave
+    const pesa = (i) => (Math.max(i.vo, i.vn) > 0.5 ? i.w : 0)
+    const nFilas = Math.min(filas, F.items.reduce((t, i) => t + pesa(i), 0))
     const H = 150 + hTree + 40 + nFilas * hFila + 66
     ctx.save()
     ctx.globalAlpha = alfa
@@ -1276,7 +1278,18 @@
 
     // treemap
     const caja = [x + pad - 4, y + 150, W - 2 * pad + 8, hTree]
-    const celdas = squarify(F.items.filter((i) => i.v > 0.5), caja)
+    // el mosaico de salida y el de llegada se calculan aparte y cada celda viaja de uno a otro con una sola curva
+    // (si se recalculara cuadro a cuadro, el algoritmo reacomoda filas de golpe a mitad del cambio)
+    const lado = (campo) => new Map(squarify(F.items.map((i) => ({ ...i, v: i[campo] })).filter((i) => i.v > 0.5), caja).map((c) => [c.item.k, c]))
+    const ini = lado('vo'), fin = lado('vn')
+    const cero = (c) => ({ x: c.x + c.w / 2, y: c.y + c.h / 2, w: 0, h: 0 })
+    const celdas = F.items
+      .filter((i) => ini.has(i.k) || fin.has(i.k))
+      .map((it) => {
+        const a = ini.get(it.k) || cero(fin.get(it.k)), b = fin.get(it.k) || cero(ini.get(it.k))
+        return { item: it, x: lerp(a.x, b.x, F.q), y: lerp(a.y, b.y, F.q), w: lerp(a.w, b.w, F.q), h: lerp(a.h, b.h, F.q) }
+      })
+      .filter((c) => c.w > 4.5 && c.h > 4.5)
     const res = S.resalte
     const tenueDe = (k) => (res ? res.tenue(k) : 0)
     for (const c of celdas) {
@@ -1290,9 +1303,11 @@
       const l2 = F.unidad === 'pct' ? `${fmt.format(pct)} %` : `${fmt.format(it.v)} m² · ${fmt.format(pct)} %`
       const T1 = P.texto.celda, T2 = P.texto.celdaCifra
       const w = Math.max(medir(ctx, l1, T1), medir(ctx, l2, T2)) + 18
-      if (c.w - 2 * g > w + 12 && c.h - 2 * g > 62) {
+      // la pastilla aparece y se va con fundido según el espacio de la celda (no de golpe)
+      const cabe = clamp((c.w - 2 * g - w - 12) / 40) * clamp((c.h - 2 * g - 62) / 24)
+      if (cabe > 0.01) {
         ctx.save()
-        ctx.globalAlpha = alfa * (1 - tenue * 0.6)
+        ctx.globalAlpha = alfa * (1 - tenue * 0.6) * cabe
         ctx.fillStyle = 'rgba(255,255,255,0.82)'
         redondo(ctx, c.x + 10, c.y + 10, w, 50, 6)
         ctx.fill()
@@ -1311,12 +1326,16 @@
     ctx.restore()
     texto(ctx, '% ÁREA', xPct, yy, { ...P.texto.rotuloChico, alin: 'right' })
     yy += 12
-    const visibles = F.items.filter((i) => i.v > 0.5).slice(0, filas)
-    visibles.forEach((it, k) => {
+    let acum = 0
+    F.items.forEach((it) => {
+      const wf = pesa(it)
+      if (wf <= 0.001 || acum >= filas) return
       const tenue = tenueDe(it.k)
-      const fy = yy + k * hFila + hFila / 2 + 6
+      const fy = yy + acum * hFila + (hFila / 2 + 6) * wf
+      const cabe = clamp(filas - acum)
+      acum += wf
       ctx.save()
-      ctx.globalAlpha = alfa * clamp(it.v / Math.max(1, total * 0.0004)) * (1 - tenue * 0.65)
+      ctx.globalAlpha = alfa * wf * wf * cabe * (1 - tenue * 0.65)
       ctx.fillStyle = it.color
       ctx.beginPath()
       ctx.arc(x + pad + 6, fy - 6, 6, 0, Math.PI * 2)
