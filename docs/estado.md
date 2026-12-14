@@ -63,3 +63,6 @@ zip) + repo público.
   sombra de contacto bajo cada volumen; triángulo con velo 3 % y vértices chicos; HUB rediseñado: nodos sobre los
   techos, aristas rectas finas de doble punta entre todas las parejas, pulsos que viajan por ellas, y la pastilla
   HUB rotula la zona en espacio libre (ya no tapa nombres).
+- 2026-12-14 · Usuario: «unifica los nombres como en el guion» → `ESCENARIO.nombres` renombra en todo el video
+  (fichas, tabla, leyenda): Social → «Socialización». «Trabajo individual» se queda en todo el video (nombre del paso 5
+  y del dashboard; el guion dice «oficinas» en 6–7). Se quitó el renombre por ficha (TI→Oficinas).

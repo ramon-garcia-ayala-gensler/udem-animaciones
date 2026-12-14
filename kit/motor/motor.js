@@ -610,7 +610,7 @@
       const actual = new Map(a.items.map((x) => [x.k, x]))
       const items = [...keys].map((k) => {
         const n = actual.get(k), o = prev?.get(k)
-        return { k, label: (a.etiquetas && a.etiquetas[k]) || k, color: (n || o).color, v: lerp(o ? o.v : 0, n ? n.v : 0, q) }
+        return { k, label: (a.etiquetas && a.etiquetas[k]) || nombreDe(M, k), color: (n || o).color, v: lerp(o ? o.v : 0, n ? n.v : 0, q) }
       })
       items.sort((x, y) => {
         const ix = a.items.findIndex((z) => z.k === x.k), iy = a.items.findIndex((z) => z.k === y.k)
@@ -643,6 +643,9 @@
       if (a.ocultar && S.leyenda) S.leyenda.alfa *= 1 - inOut(p)
     },
   }
+
+  // Nombre a mostrar de una categoría o grupo: el escenario puede renombrar (ESCENARIO.nombres) para hablar como el guion
+  const nombreDe = (M, k) => (M.E.nombres && M.E.nombres[k]) || k
 
   // ───────────────────────── dibujo ─────────────────────────
   function dibujar(M, ctx, t) {
@@ -1334,7 +1337,7 @@
     }
     const claves = Object.keys(pal).filter((k) => vis.has(k))
     const T = P.texto.leyenda
-    const anchos = claves.map((k) => 22 + medir(ctx, k, T))
+    const anchos = claves.map((k) => 22 + medir(ctx, nombreDe(M, k), T))
     const W = anchos.reduce((t, w) => t + w, 0) + (claves.length - 1) * 26 + 44
     const h = 52, x0 = P.margen, y0 = P.lienzo.alto - P.margen - h + 24
     ctx.save()
@@ -1346,7 +1349,7 @@
       ctx.beginPath()
       ctx.arc(x + 6, y0 + h / 2, 6, 0, Math.PI * 2)
       ctx.fill()
-      texto(ctx, k, x + 20, y0 + h / 2 + 6, T)
+      texto(ctx, nombreDe(M, k), x + 20, y0 + h / 2 + 6, T)
       x += anchos[i] + 26
     })
     ctx.restore()

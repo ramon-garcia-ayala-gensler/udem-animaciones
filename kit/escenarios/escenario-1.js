@@ -12,10 +12,11 @@
   // Lote del edificio nuevo, al suroeste de CRGS (metros, coordenadas del modelo): [x0, y0, x1, y1]
   const LOTE = [-193, -164, -59, -121]
   const loteEsquinas = [[LOTE[0], LOTE[1]], [LOTE[2], LOTE[1]], [LOTE[2], LOTE[3]], [LOTE[0], LOTE[3]]]
-  const ETIQUETAS_MIX = { 'Trabajo individual': 'Oficinas', Social: 'Socialización' }
 
   window.ESCENARIO = {
     id: 'escenario-1',
+    // Nombres en pantalla como en el guion (las claves son las categorías del dashboard)
+    nombres: { Social: 'Socialización' },
     sobretitulo: 'UDEM · Escenario 1',
     bpm: 96,
     duracion: 'c26', // termina al inicio del compás 26 → 25 compases = 62.5 s
@@ -58,7 +59,7 @@
       },
       {
         tipo: 'ficha', en: 'c16.3', dura: '6t', por: 'categoria', edificios: NUCLEO,
-        titulo: 'Mix propuesto', sub: '4 edificios existentes', pastilla: 'Escenario', etiquetas: ETIQUETAS_MIX,
+        titulo: 'Mix propuesto', sub: '4 edificios existentes', pastilla: 'Escenario',
       },
 
       // ── 6 · Edificio nuevo (c19–c21) ───────────────────────────────────
@@ -76,7 +77,7 @@
       },
       {
         tipo: 'ficha', en: 'c20.1', dura: '3t', titulo: 'Edificio nuevo', sub: 'programa propuesto', pastilla: 'Escenario',
-        unidad: 'pct', kpi: '4 niveles', etiquetas: ETIQUETAS_MIX,
+        unidad: 'pct', kpi: '4 niveles',
         datos: { Social: 38, Colaboración: 38, 'Trabajo individual': 19, Soporte: 5 },
       },
 
