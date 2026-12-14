@@ -16,11 +16,12 @@ el navegador (GitHub Pages o el enlace de vista previa de la rama). Háblale en 
    (`id`, `sobretitulo: 'UDEM · Escenario N'`, `bpm: 96`, mismos `nombres`).
 3. **Valida siempre** (no necesita navegador ni `npm install`):
    `node scripts/validar.mjs escenario-N` → debe decir «compila», «se dibuja completo sin errores» y sin avisos.
-4. Haz commit y push de tu rama y dale a la persona el **enlace de vista previa** de esa rama:
-   `https://raw.githack.com/<dueño>/<repo>/<rama>/kit/index.html?e=escenario-N`
-   (dueño/repo/rama de `git remote -v` y `git branch --show-current`). Ahí ve la animación y puede exportar el MP4
-   con el botón «Exportar MP4 1080p» (Chrome o Edge). Cuando se fusione a `main`, también queda en GitHub Pages:
-   `https://<dueño>.github.io/<repo>/kit/?e=escenario-N`.
+4. Haz commit, push de tu rama y abre un **pull request a `main`** (`gh pr create`). Dile a la persona que lo
+   fusione con el botón verde «Merge» del PR: un minuto después lo ve publicado en GitHub Pages en
+   `https://<dueño>.github.io/udem-animaciones/kit/index.html?e=escenario-N` (dueño de `git remote -v`).
+   Ahí revisa la animación y exporta el MP4 con el botón «Exportar MP4 1080p» (Chrome o Edge).
+   Cada escenario es su propio archivo, así que los PR de distintas personas no chocan. Para cada ronda de cambios,
+   repite: commit → PR (o push a la misma rama del PR abierto) → fusionar → recargar la página.
 5. Si quieres verla tú: `npm install && npx playwright install chromium`, luego
    `node scripts/cuadros.mjs escenario-N "c3.4,c9.1,c15.3" out/cuadros` y abre los PNG.
    Para revisar que nada salte entre cuadros: `node scripts/transiciones.mjs escenario-N` (debe dar 0 picos).

@@ -21,9 +21,9 @@ No necesitas nada en tu computadora:
 1. Pide acceso de colaborador a este repo (o haz un *fork* con tu cuenta de GitHub).
 2. En **claude.ai/code** abre una sesión nueva sobre este repo. Claude lee `CLAUDE.md` y sabe cómo trabajar.
 3. Escríbele, por ejemplo: *«Haz el escenario 2 con este guion: …»* (pega tu guion o súbelo).
-4. Claude propone la tabla de escenas, escribe `kit/escenarios/escenario-2.js`, lo valida y sube su rama. Te da un
-   **enlace de vista previa** de la forma
-   `https://raw.githack.com/<cuenta>/udem-animaciones/<rama>/kit/index.html?e=escenario-2`: ábrelo y revisa.
+4. Claude propone la tabla de escenas, escribe `kit/escenarios/escenario-2.js`, lo valida y abre un *pull request*.
+   Fusiónalo con el botón verde «Merge» y, un minuto después, ábrelo en
+   `https://ramon-garcia-ayala-gensler.github.io/udem-animaciones/kit/index.html?e=escenario-2` (recarga la página).
 5. Dale tus comentarios con el compás que ves abajo del reproductor (p. ej. «en c12.3 el título se encima»).
 6. Cuando te guste, exporta el MP4 con el botón del reproductor y fusiona la rama a `main` (pull request).
 
