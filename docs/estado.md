@@ -27,7 +27,7 @@ zip) + repo público.
 | Grupos | Como el treemap del dashboard: por el campo «CD Directivo» de cada espacio → Administrativos, Profesores, Compartidos (ambos), Sin grupo, Por validar, Honorarios. Cifras reales de la base. | 2026-12-14 |
 | Cierre | Termina en el HUB, **sin logo** (excepción explícita del usuario: la slide ya lleva marca). | 2026-12-14 |
 | Textos | Título corto por paso (3–6 palabras) + ficha/treemap con cifras. | 2026-12-14 |
-| Repo | GitHub **público** en la cuenta personal (`ramon-garcia-ayala-gensler`). Pendiente confirmar el contenido de datos antes de publicar (sin personas ni .xlsx). | 2026-12-14 |
+| Repo | GitHub **público** en la cuenta personal (`ramon-garcia-ayala-gensler`). Publicado 2026-12-14: https://github.com/ramon-garcia-ayala-gensler/udem-animaciones (main + feat/video; release v1.0 con el zip). Datos sin personas ni .xlsx. | 2026-12-14 |
 | Cifras de escenario | Los mixes de los pasos 6 y 7 se rotulan «Escenario»; el reparto por espacio es aleatorio con semilla fija (siempre igual). | 2026-12-14 |
 | Estilo | «Dibujo 3D, línea gruesa» + **estilo de la app** (UDEM-Scenario-Dashboard): sólidos blancos con línea sin líneas ocultas, vidrio cuando llevan datos, divisiones blancas; interfaz con tokens del dashboard (tarjeta Stats con KPI + treemap + tabla, control segmentado de pasos, rótulos en mayúsculas). Pedido: «más limpio», «usa el estilo de la app». | 2026-12-14 |
 
@@ -73,4 +73,5 @@ zip) + repo público.
 - 2026-12-14 · Paquete para el equipo: out/UDEM-Animaciones-kit.zip (LEEME.md con catálogo y edificios,
   INSTRUCCIONES-CLAUDE.md para Proyecto de claude.ai, plantillas escenario-2/3, clic → coordenadas en el reproductor,
   borrador de referencia). Probado descomprimido: los 3 escenarios cargan sin errores.
-  **Siguiente:** confirmar con el usuario si se publica el repo público en GitHub (lleva geometría y datos del cliente).
+  Repo público publicado con release v1.0 (zip). **Siguiente:** retroalimentación del borrador 720p → máster 1080p
+  (solo con autorización explícita).
